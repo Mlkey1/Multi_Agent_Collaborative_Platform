@@ -1,0 +1,27 @@
+# Node / TypeScript
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime state and private agent data
+memory/
+workspaces/
+runs/
+logs/
+artifacts/
+*.jsonl
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local caches
+.npm/
+.cache/
