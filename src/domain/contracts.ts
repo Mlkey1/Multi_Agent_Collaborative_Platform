@@ -1,0 +1,96 @@
+import type { UUID } from "node:crypto";
+
+export type Id = UUID;
+
+export const TASK_STATES = [
+  "queued",
+  "blocked",
+  "awaiting_human",
+  "running",
+  "needs_review",
+  "completed",
+  "failed",
+  "cancelled",
+] as const;
+export type TaskState = (typeof TASK_STATES)[number];
+
+export const RUN_STATES = ["running", "paused", "completed", "failed", "cancelled"] as const;
+export type RunState = (typeof RUN_STATES)[number];
+
+export const MESSAGE_TYPES = [
+  "group_message",
+  "direct_message",
+  "delegation",
+  "tool_result",
+  "approval_request",
+  "artifact_published",
+  "run_event",
+] as const;
+export type MessageType = (typeof MESSAGE_TYPES)[number];
+
+export type EventType =
+  | "run_started"
+  | "run_paused"
+  | "run_resumed"
+  | "task_created"
+  | "task_assigned"
+  | "task_state_changed"
+  | "message_sent"
+  | "tool_called"
+  | "tool_result"
+  | "approval_requested"
+  | "approval_resolved"
+  | "artifact_published"
+  | "memory_retrieved"
+  | "memory_update_proposed"
+  | "agent_session_created"
+  | "agent_session_resumed"
+  | "run_completed"
+  | "run_failed"
+  | "run_cancelled";
+
+export interface EventEnvelope<TPayload = Record<string, unknown>> {
+  event_id: string;
+  event_type: EventType;
+  occurred_at: string;
+  run_id: string;
+  team_id: string;
+  task_id: string | null;
+  actor_id: string;
+  trace_id: string;
+  payload: TPayload;
+  schema_version: 1;
+}
+
+export interface RoleDefinition {
+  agent_id: string;
+  role: string;
+  prompt: string;
+  capabilities: string[];
+}
+
+export interface PiSessionHandle {
+  agent_id: string;
+  session_id: string;
+  session_file?: string;
+  cwd: string;
+}
+
+export interface RunRecord {
+  run_id: string;
+  team_id: string;
+  scenario_id: string;
+  objective: string;
+  state: RunState;
+  created_at: string;
+  updated_at: string;
+  roles: RoleDefinition[];
+  sessions: PiSessionHandle[];
+}
+
+export interface CreateRunInput {
+  team_id: string;
+  scenario_id: string;
+  objective: string;
+  roles: RoleDefinition[];
+}

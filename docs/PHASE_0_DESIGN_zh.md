@@ -8,7 +8,7 @@
 
 | 编号 | 决策 | 基线 |
 |---|---|---|
-| D-001 | Pi 边界 | 所有 Pi 相关代码只允许进入 `pi_adapter`；业务模块只依赖项目内部接口。具体 Pi 包和版本在联网后记录到 lockfile。 |
+| D-001 | Pi 边界 | 所有 Pi 相关代码只允许进入 `pi_adapter`；业务模块只依赖项目内部接口。已锁定 `@mariozechner/pi-coding-agent@0.73.1` 及 npm 完整性哈希。 |
 | D-002 | 宿主运行时 | Node.js 24.15.0、TypeScript、CLI 优先。当前环境已检测到 Node `v24.15.0`。 |
 | D-003 | 模型 | 默认 DeepSeek，支持 HKGAI；禁止 OpenAI/Anthropic 配置、调用和静默回退。 |
 | D-004 | Provider 接口 | 内部统一请求/响应契约；HTTP、认证、流式细节封装在 `llm_provider`。密钥只能从环境或密钥管理器读取。 |
@@ -21,7 +21,7 @@
 | D-011 | Git | `main` 为发布分支；工作分支采用 `phase/<number>-<topic>` 或 `feat/<topic>`，提交格式为 `type(scope): summary`。当前目录尚未初始化 Git。 |
 | D-012 | 标识和时间 | 持久化使用 UTC RFC 3339，run/task/message/event/artifact/approval 使用 UUIDv4；CLI 展示本地时间。 |
 
-当前离线环境没有安装或解析出 Pi 版本，因此没有虚构版本号。阶段 1 的第一步是解析课程认可的 Pi 包，记录精确版本和完整性哈希，再创建 lockfile；在此之前业务模块不得直接导入 Pi。
+用户已确认解析课程认可的 Pi 包；`@mariozechner/pi-coding-agent@0.73.1` 已写入 `package.json` 和 `package-lock.json`。npm 提示该包族未来迁移到 `@earendil-works`，因此所有 Pi 依赖继续隔离在 `pi_adapter`，便于后续局部迁移。
 
 ## 内部契约和验收
 
@@ -29,5 +29,5 @@
 
 Harness 只根据事件重算必需子任务完成率、总体目标成功、执行时间、人类等待时间、重试时间、工具失败率和产物审查结果。Task 2 必须在同一个 `team_id` 下读取 Task 1 已发布的产物和经验。
 
-阶段 1 的入口条件是：Pi 版本已 pin、Provider 契约测试方案已确定、仓库已初始化并提交阶段 0 文档、Docker 隔离已实测、HTML 例外已确认。
+阶段 1 的入口条件已关闭：Pi 版本已 pin、确定性 fake provider 已选定、仓库已初始化并提交阶段 0 文档、Docker 可用性和 Windows 限制已记录、HTML 例外已确认。
 

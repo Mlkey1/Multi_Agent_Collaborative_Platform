@@ -1,5 +1,7 @@
 # Phase 0 Acceptance Record
 
+Status: **complete; all requester decisions recorded**
+
 Date: 2026-11-15  
 Workspace: `C:\learning\2026fall\nlp\finalproject`
 
@@ -25,14 +27,14 @@ Workspace: `C:\learning\2026fall\nlp\finalproject`
 | Mid-Test README and all nine scenario inputs read | Pass |
 | Local Node runtime | `v24.15.0` detected |
 | Docker CLI | `29.8.0` detected; Docker config emitted an access warning, so container isolation is not yet validated |
-| Pi package/version | Not installed and not resolvable from the current offline registry path; intentionally left as the Phase 1 entry gate |
+| Pi package/version | `@mariozechner/pi-coding-agent@0.73.1`; npm integrity `sha512-gXQh3SaZmWTfVMc4Ao5+LGbVeKvzyO7tolok0nLsZgq9nGjZx/EEU3NM8C+qUnB4Nvs2rswG5qOVgLzQkq0fHQ==`; pinned in `package-lock.json` |
 | Git repository | Initialized on `main` for the Phase 0 commit |
 
-## Open decisions requiring the requester
+## Decisions confirmed by the requester
 
-1. **Pi dependency pin:** approve resolving the current `@mariozechner/pi-coding-agent` package from the course-approved source when registry access is available, then pinning the exact version and integrity hash in Phase 1. If the course supplies a different Pi distribution/version, provide that identifier.
-2. **Provider for contract tests:** until course credentials arrive, use a deterministic local fake provider with the DeepSeek/HKGAI internal contract; no external model calls are made in Phase 0.
-3. **HTML exception:** confirm that the securities Task 2's required browser slides may be emitted as UTF-8 `.html` while all other document outputs remain `.md`/`.txt`.
+1. **Pi dependency pin:** use `@mariozechner/pi-coding-agent`, resolved as `0.73.1` and locked with its npm integrity hash.
+2. **Provider for contract tests:** use a deterministic local fake provider with the DeepSeek/HKGAI internal contract; no external model calls are made without credentials.
+3. **HTML exception:** securities Task 2 may emit a self-contained UTF-8 `.html` artifact; other document outputs remain `.md`/`.txt`.
 
-Once the first item is answered or the course package is supplied, this record is complete and Phase 1 can start. No API key or provider call is needed to close Phase 0.
+The Phase 1 entry gate is closed. No API key or external provider call was needed to close Phase 0.
 

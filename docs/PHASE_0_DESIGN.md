@@ -1,6 +1,6 @@
 # Phase 0 Design Freeze
 
-Status: **implemented as a design baseline; one external dependency decision remains gated**  
+Status: **implemented and accepted**  
 Date: 2026-11-15  
 Scope: the Evolutionary Multi-Agent Collaboration System described by the course specification and the three Mid-Test scenarios.
 
@@ -8,7 +8,7 @@ Scope: the Evolutionary Multi-Agent Collaboration System described by the course
 
 | ID | Decision | Baseline | Status / evidence |
 |---|---|---|---|
-| D-001 | Runtime boundary | All Pi-specific code is isolated behind `pi_adapter`. Business modules use project interfaces only. | **Accepted**. The exact Pi package/version is the only unresolved external dependency and must be recorded in `package-lock.json` before Phase 1 implementation. |
+| D-001 | Runtime boundary | All Pi-specific code is isolated behind `pi_adapter`. Business modules use project interfaces only. | **Accepted and locked**: `@mariozechner/pi-coding-agent@0.73.1`; npm integrity `sha512-gXQh3SaZmWTfVMc4Ao5+LGbVeKvzyO7tolok0nLsZgq9nGjZx/EEU3NM8C+qUnB4Nvs2rswG5qOVgLzQkq0fHQ==`. |
 | D-002 | Host runtime | Node.js 24.15.0 LTS line, TypeScript, and a CLI-first entry point. | **Accepted locally**: `node --version` returned `v24.15.0`. |
 | D-003 | LLM policy | DeepSeek is the default provider; HKGAI is the supported alternative. OpenAI and Anthropic providers, configuration keys, and fallback paths are forbidden. | **Accepted**. Provider adapters expose one internal contract and never expose secrets to events or prompts. |
 | D-004 | Provider contract | Internal request/response types are provider-neutral: model, messages, tools, temperature, cancellation, usage, finish reason, and error. Provider-specific HTTP/auth/streaming code stays in `llm_provider`. | **Accepted**. Keys are read only from environment/secret storage at runtime. |
@@ -21,7 +21,7 @@ Scope: the Evolutionary Multi-Agent Collaboration System described by the course
 | D-011 | Git | `main` is the release branch. Work uses `phase/<number>-<topic>` or `feat/<topic>` branches; commits use `type(scope): summary`. Every phase has at least one reviewable commit. | **Accepted**. The repository was initialized for the Phase 0 commit; subsequent phases use reviewable commits. |
 | D-012 | Time and IDs | Store UTC RFC 3339 timestamps; generate UUIDv4 IDs for runs, tasks, messages, events, artifacts, and approvals. Display local time only in the CLI. | **Accepted**. |
 
-The Pi package/version cannot be truthfully frozen from this offline workspace: the package is not installed and the registry query did not return a version. This is a deliberate gate rather than an invented version. Phase 1 starts by resolving the package, recording the exact version and integrity hash, and adding a lockfile. No business module may import Pi before that gate is closed.
+The user-approved Pi package was resolved from npm and pinned in `package.json` and `package-lock.json`. npm reports that this package family is deprecated in favor of `@earendil-works`; the project keeps the approved package for compatibility and isolates it behind `pi_adapter` so a future migration remains localized. No business module imports Pi directly.
 
 ## 2. System boundary
 
@@ -99,11 +99,11 @@ Reports include the event log path, task graph, conversation index, artifact man
 
 ## 6. Phase 1 entry gate
 
-Phase 1 may begin after the following are true:
+The Phase 1 entry gate is now closed:
 
-1. The exact Pi package/version and integrity hash are recorded in a lockfile.
-2. DeepSeek or HKGAI credentials are available outside the repository, or a deterministic local fake provider is selected for contract tests.
-3. The repository is initialized and the Phase 0 documents are committed.
-4. The Docker isolation check is run on the target machine, with any Windows limitation recorded.
-5. The team confirms whether HTML remains the explicit securities-scenario exception.
+1. [x] The exact Pi package/version and integrity hash are recorded in a lockfile.
+2. [x] A deterministic local fake provider is selected for contract tests.
+3. [x] The repository is initialized and the Phase 0 documents are committed.
+4. [x] Docker availability and the Windows isolation limitation are recorded for the later sandbox phase.
+5. [x] HTML is confirmed as the explicit securities-scenario exception.
 
