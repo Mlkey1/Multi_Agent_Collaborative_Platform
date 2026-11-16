@@ -3,7 +3,7 @@ import type { ToolName } from "./tools/tool-registry.js";
 import { readFile } from "node:fs/promises";
 
 function usage(): never {
-  console.error("Usage: npm run cli -- run <team-id> <scenario-id> <objective> | resume <run-id> | status <run-id> | approve <run-id> <approval-id> <approved|rejected> [note] | tool <run-id> <agent-id> <tool> <json-input|@input.json> [approval-id]");
+  console.error("Usage: npm run cli -- run <team-id> <scenario-id> <objective> | resume <run-id> | status <run-id> | complete <run-id> [note] | report <run-id> | approve <run-id> <approval-id> <approved|rejected> [note] | tool <run-id> <agent-id> <tool> <json-input|@input.json> [approval-id]");
   process.exit(2);
 }
 
@@ -17,6 +17,12 @@ if (command === "run" && first && second && third) {
   console.log(JSON.stringify(await gateway.resume(first), null, 2));
 } else if (command === "status" && first) {
   console.log(JSON.stringify(await gateway.status(first), null, 2));
+} else if (command === "complete" && first) {
+  const collaboration = await gateway.openCollaboration(first);
+  console.log(JSON.stringify(await collaboration.completeRun("human", rest.join(" ") || undefined), null, 2));
+} else if (command === "report" && first) {
+  const collaboration = await gateway.openCollaboration(first);
+  console.log(JSON.stringify(await collaboration.generateReport(), null, 2));
 } else if (command === "approve" && first && second && (third === "approved" || third === "rejected")) {
   const collaboration = await gateway.openCollaboration(first);
   console.log(JSON.stringify(await collaboration.resolveApproval(second, third, "human", rest.join(" ") || undefined), null, 2));

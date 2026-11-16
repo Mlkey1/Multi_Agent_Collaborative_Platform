@@ -14,6 +14,9 @@ import { DockerSandbox } from "../isolation/docker-sandbox.js";
 import { ToolRegistry } from "../tools/tool-registry.js";
 import { ToolService } from "../tools/tool-service.js";
 import { GitTools } from "../tools/git-tools.js";
+import { MemoryManager } from "../memory/memory-store.js";
+import { RunHarness, type HarnessReport } from "../harness/run-harness.js";
+import type { MemoryQuery, MemoryStore, ProposeMemoryUpdateInput, RecordExperienceInput } from "../memory/memory-store.js";
 
 /** Runtime composition for phase two: collaboration is still model-independent. */
 export class PhaseTwoRuntime {
@@ -23,6 +26,8 @@ export class PhaseTwoRuntime {
   public readonly approvals: HitlStateMachine;
   public readonly scheduler: TaskScheduler;
   public readonly delegation: DelegationPolicy;
+  public readonly memory: MemoryManager;
+  public readonly harness: RunHarness;
 
   private constructor(
     private readonly rootDir: string,
@@ -34,6 +39,8 @@ export class PhaseTwoRuntime {
     this.approvals = new HitlStateMachine(join(rootDir, "runs"), record.run_id, record.team_id, this.eventLog);
     this.scheduler = new TaskScheduler(this.tasks);
     this.delegation = new DelegationPolicy(record.roles);
+    this.memory = new MemoryManager(rootDir, record.team_id, this.eventLog);
+    this.harness = new RunHarness(rootDir);
   }
 
   public static async open(rootDir: string, runId: string): Promise<PhaseTwoRuntime> {
@@ -71,6 +78,78 @@ export class PhaseTwoRuntime {
 
   public runReady(executor: TaskExecutor, actorId = "scheduler") {
     return this.scheduler.runReady(executor, actorId);
+  }
+
+  public memoryFor(agentId: string): MemoryStore {
+    if (!this.record.roles.some((role) => role.agent_id === agentId)) throw new Error(`unknown agent: ${agentId}`);
+    return this.memory.forAgent(agentId);
+  }
+
+  public retrieveMemory(agentId: string, query: MemoryQuery) {
+    return this.memoryFor(agentId).retrieve(query, this.record.run_id, agentId);
+  }
+
+  public proposeMemoryUpdate(agentId: string, input: Omit<ProposeMemoryUpdateInput, "run_id">) {
+    return this.memoryFor(agentId).propose({ ...input, run_id: this.record.run_id });
+  }
+
+  public reviewMemoryUpdate(agentId: string, updateId: string, decision: "approved" | "rejected", reviewerId: string, note?: string) {
+    return this.memoryFor(agentId).review(updateId, decision, reviewerId, this.record.run_id, note);
+  }
+
+  public async recordExperience(agentId: string, input: RecordExperienceInput, reviewerId = "reviewer", note = "auto-reviewed by configured reviewer") {
+    const proposal = await this.proposeMemoryUpdate(agentId, input);
+    await this.reviewMemoryUpdate(agentId, proposal.update_id, "approved", reviewerId, note);
+    const experiences = await this.memoryFor(agentId).listExperiences();
+    return experiences[experiences.length - 1];
+  }
+
+  public generateReport(): Promise<HarnessReport> {
+    return this.harness.generate(this.record.run_id);
+  }
+
+  public async completeRun(actorId = "coordinator", acceptanceNote = "final output accepted"): Promise<RunRecord> {
+    if (this.record.state === "completed") return this.record;
+    if (this.record.state === "cancelled") throw new Error("cannot complete a cancelled run");
+    const incomplete = (await this.tasks.list()).filter((task) => task.required && task.state !== "completed");
+    if (incomplete.length > 0) throw new Error(`cannot complete run with incomplete required tasks: ${incomplete.map((task) => task.task_id).join(", ")}`);
+    this.record = { ...this.record, state: "completed", updated_at: new Date().toISOString() };
+    await this.writeRecord();
+    await this.eventLog.append({
+      event_type: "run_output_accepted",
+      run_id: this.record.run_id,
+      team_id: this.record.team_id,
+      task_id: null,
+      actor_id: actorId,
+      trace_id: this.record.run_id,
+      payload: { note: acceptanceNote },
+    });
+    await this.eventLog.append({
+      event_type: "run_completed",
+      run_id: this.record.run_id,
+      team_id: this.record.team_id,
+      task_id: null,
+      actor_id: actorId,
+      trace_id: this.record.run_id,
+      payload: { note: acceptanceNote },
+    });
+    return this.record;
+  }
+
+  public async failRun(actorId = "coordinator", reason = "run failed"): Promise<RunRecord> {
+    if (this.record.state === "completed" || this.record.state === "cancelled") return this.record;
+    this.record = { ...this.record, state: "failed", updated_at: new Date().toISOString() };
+    await this.writeRecord();
+    await this.eventLog.append({
+      event_type: "run_failed",
+      run_id: this.record.run_id,
+      team_id: this.record.team_id,
+      task_id: null,
+      actor_id: actorId,
+      trace_id: this.record.run_id,
+      payload: { reason },
+    });
+    return this.record;
   }
 
   public openTools(options: { sandbox?: "host" | "docker"; dockerImage?: string; allowHtml?: boolean } = {}): ToolService {
@@ -122,9 +201,7 @@ export class PhaseTwoRuntime {
 
   private async setRunState(state: RunRecord["state"], eventType: "run_paused" | "run_resumed", actorId: string, payload: Record<string, unknown>): Promise<void> {
     this.record = { ...this.record, state, updated_at: new Date().toISOString() };
-    const path = join(this.rootDir, "runs", this.record.run_id, "state.json");
-    await mkdir(join(this.rootDir, "runs", this.record.run_id), { recursive: true });
-    await writeFile(path, `${JSON.stringify(this.record, null, 2)}\n`, "utf8");
+    await this.writeRecord();
     await this.eventLog.append({
       event_type: eventType,
       run_id: this.record.run_id,
@@ -134,5 +211,11 @@ export class PhaseTwoRuntime {
       trace_id: this.record.run_id,
       payload,
     });
+  }
+
+  private async writeRecord(): Promise<void> {
+    const path = join(this.rootDir, "runs", this.record.run_id, "state.json");
+    await mkdir(join(this.rootDir, "runs", this.record.run_id), { recursive: true });
+    await writeFile(path, `${JSON.stringify(this.record, null, 2)}\n`, "utf8");
   }
 }

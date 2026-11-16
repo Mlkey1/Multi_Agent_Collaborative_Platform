@@ -1,6 +1,6 @@
 # Evolutionary Multi-Agent Collaboration System
 
-Phase 0 froze the system boundary, internal contracts, provider policy, sandbox baseline, memory model, scenario continuity rule, metrics, and threat register. Phase 1 now provides the pinned Pi adapter, deterministic fake provider, recoverable run state, event log, and CLI smoke-tested runtime skeleton.
+Phase 0 froze the system boundary, internal contracts, provider policy, sandbox baseline, memory model, scenario continuity rule, metrics, and threat register. Phases 1–5 now provide the recoverable Pi runtime, collaboration state machine, role-scoped tools and isolation, reviewed agent memory, and an event-sourced Harness with reports.
 
 - [Phase 0 design freeze](docs/PHASE_0_DESIGN.md)
 - [Phase 0 threat and limitation register](docs/PHASE_0_THREAT_MODEL.md)
@@ -15,6 +15,10 @@ Phase 0 froze the system boundary, internal contracts, provider policy, sandbox 
 - [Phase 3 tools and isolation](docs/PHASE_3_TOOLS_ISOLATION.md)
 - [Phase 3 tools and isolation (Chinese)](docs/PHASE_3_TOOLS_ISOLATION_zh.md)
 - [Provider configuration](docs/PROVIDER_CONFIGURATION.md)
+- [Phase 4 memory and evolution](docs/PHASE_4_MEMORY.md)
+- [Phase 4 memory and evolution (Chinese)](docs/PHASE_4_MEMORY_zh.md)
+- [Phase 5 Harness and reports](docs/PHASE_5_HARNESS.md)
+- [Phase 5 Harness and reports (Chinese)](docs/PHASE_5_HARNESS_zh.md)
 - [Course Mid-Test scenarios](Mid_Test/README.md)
 
 Pi is pinned to @earendil-works/pi-coding-agent@1.5.2 in package-lock.json. The CLI enters through `src/gateway/pi-gateway.ts`; runtime wiring is loaded by `src/config/runtime-config.ts`. No API key is stored in this repository.

@@ -1,7 +1,7 @@
 ﻿# Evolutionary Multi-Agent Collaboration System
 ## Pi Framework Implementation Plan
 
-> 状态：阶段 0 已冻结；阶段 1 运行时骨架、阶段 2 协作核心和阶段 3 工具与隔离已实现并验证；阶段 4 及以后待实现。
+> 状态：阶段 0 已冻结；阶段 1 运行时骨架、阶段 2 协作核心、阶段 3 工具与隔离、阶段 4 记忆与演化、阶段 5 Harness 与报告已实现并验证。当前进入阶段 6 Mid-Test 回归准备。
 >
 > 依据：完整期末项目规格、`Mid_Test/README.md` 以及三个 Mid-Test 场景。
 
@@ -269,15 +269,15 @@ Harness 需要记录从任务进入到最终输出的完整事件序列，并能
 
 ### 阶段 4：记忆与演化
 
-加入每个角色独立的经验记录、检索、评估和待审核更新。验证 Task 2 能复用 Task 1 的有效经验，同时验证错误经验不会直接污染长期记忆。
+已实现 `src/memory/memory-store.ts` 和 `MemoryManager`。每个团队的每个角色拥有独立的 `memory/<team_id>/<agent_id>/experiences.jsonl` 与 `pending_updates.jsonl`；检索使用可重复的词项、任务类型和工具匹配，并写入 `memory_retrieved` 事件。经验先进入待审核更新，只有审核通过才写入长期经验；拒绝、重复审核和置信度越界都会被阻止。`PhaseTwoRuntime` 已暴露检索、提议、审核和快捷记录接口。阶段验收已覆盖 Task 1 → Task 2 使用同一 `team_id` 复用有效经验，以及错误经验不进入检索结果。
 
 ### 阶段 5：Harness 与报告
 
-接入全量事件采集、任务完成率、执行时间、失败模式、对话索引和 Markdown 报告生成。指标必须能从事件日志重算，不能只依赖模型自报。
+已实现 `src/harness/metrics.ts` 和 `src/harness/run-harness.ts`。Harness 从 `runs/<run_id>/events.jsonl` 重算必需任务完成率、总体成功、执行时间、人类等待、委派、工具失败、重试和失败模式；不会读取模型自报计数。`generateReport()` 会写出 `metrics.json`、`conversation-index.json`、`artifacts-index.json` 和 `report.md`，并记录 `harness_report_generated` 事件。运行时新增 `completeRun()`/`failRun()` 作为可追踪的输出接受边界，CLI 新增 `complete` 与 `report` 命令。阶段验收已验证报告删除后仍可从事件日志重算核心指标。
 
 ### 阶段 6：Mid-Test 回归
 
-依次运行三个场景的 Task 1 → Task 2，修复上下文丢失、委派失败、工具越权和指标缺失问题。每个修复都要有对应的 Git 提交、测试证据和报告记录。
+下一步依次运行三个场景的 Task 1 → Task 2，接入场景配置和可替换的模型执行器，修复上下文丢失、委派失败、工具越权和指标缺失问题。每个修复都要有对应的 Git 提交、测试证据和报告记录。
 
 ### 阶段 7：最终测试准备
 
