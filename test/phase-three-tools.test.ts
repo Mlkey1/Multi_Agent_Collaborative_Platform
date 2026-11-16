@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { PinnedPiAdapter } from "../src/pi_adapter/pi-adapter.js";
 import { PhaseOneRuntime } from "../src/runtime/phase-one-runtime.js";
 import { PhaseTwoRuntime } from "../src/collaboration/phase-two-runtime.js";
+import { assertSafeSearchQuery } from "../src/tools/web-search.js";
 
 async function openTools() {
   const root = await mkdtemp(join(tmpdir(), "macs-phase3-tools-"));
@@ -48,6 +49,12 @@ test("tool registry enforces role capabilities and workspace traversal protectio
   const calls = events.filter((event) => event.event_type === "tool_called");
   for (const call of calls) assert.ok(events.some((event) => event.event_type === "tool_result" && event.trace_id === call.trace_id));
   await runtime.close(record);
+});
+
+test("web search rejects secrets and local paths before network access", async () => {
+  assert.throws(() => assertSafeSearchQuery("api_key=sk-test-secret-value"), /secret/);
+  assert.throws(() => assertSafeSearchQuery("review C:\\Users\\private\\notes.txt"), /secret or local path/);
+  assert.throws(() => assertSafeSearchQuery("inspect /etc/passwd"), /secret or local path/);
 });
 
 test("artifact exchange allows text artifacts and rejects binary office formats", async () => {

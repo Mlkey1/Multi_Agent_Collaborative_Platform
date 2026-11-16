@@ -10,6 +10,7 @@ import { ToolRegistry, type ToolName } from "./tool-registry.js";
 import { GitTools } from "./git-tools.js";
 import { validateInput } from "./schemas.js";
 import { limitUtf8 } from "../isolation/byte-limit.js";
+import { webSearch } from "./web-search.js";
 
 export interface ToolCallRequest {
   agentId: string;
@@ -115,6 +116,7 @@ export class ToolService {
   private async dispatch(request: ToolCallRequest): Promise<unknown> {
     const input = request.input;
     switch (request.toolName) {
+      case "web_search": return webSearch(this.string(input, "query"));
       case "file_read": return this.options.workspaces.read(request.agentId, this.string(input, "path"));
       case "file_write":
       case "file_update": {

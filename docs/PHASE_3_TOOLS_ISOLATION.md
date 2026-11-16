@@ -6,6 +6,7 @@ Status: **implemented and security-tested**. This phase adds role-scoped tools, 
 
 - `src/tools/tool-registry.ts` declares each tool's input schema, output shape, required capabilities, timeout, output limit, network intent, and approval requirement. A role can call a tool only when its declared capabilities satisfy the definition.
 - `src/tools/tool-service.ts` validates declared input schemas, dispatches file, artifact, code, and Docker Git tools, and writes `tool_called`/`tool_result` audit events. Denied and failed calls are also audited without recording input contents.
+- `src/tools/web-search.ts` sends only to the fixed DuckDuckGo public HTML endpoint after rejecting likely API keys, tokens, passwords, Windows/UNC paths, and common local Unix paths. Query contents are not written to the event log.
 - `src/isolation/workspace-manager.ts` creates `input`, `work`, `output`, and `temp` directories per agent and rejects absolute paths, empty paths, NUL bytes, and traversal outside the agent workspace.
 - `src/isolation/artifact-exchange.ts` copies published artifacts into a run-scoped exchange directory, records SHA-256 metadata, verifies integrity on read, and allows only UTF-8 `.md`, `.txt`, and the explicit self-contained `.html` exception. The publisher and coordinator can read by default; other roles require an explicit `shared_with` grant. Active HTML elements, remote references, forms, and scripts are rejected.
 - `src/isolation/host-process-sandbox.ts` runs a command without a shell, restricts the working directory, timeout, output bytes, and environment, and reports `degraded-host-process` isolation.
@@ -37,6 +38,6 @@ The Docker smoke check on this workstation used Docker Server `29.8.0` and `node
 
 ## Enabled boundary
 
-The phase-three executor enables file read/write/update/delete, code write/test/execute, artifact publish/read, Git status/diff/commit in the Docker workspace, and the approval gate. `git_push` remains denied by the Docker network policy until a later phase defines an explicit reviewed network path. `web_search` remains registered with policy metadata but has no network executor after automatic review rejected an unauthenticated external endpoint.
+The phase-three executor enables web search through the fixed, user-authorized endpoint, file read/write/update/delete, code write/test/execute, artifact publish/read, Git status/diff/commit in the Docker workspace, and the approval gate. `git_push` remains denied by the Docker network policy until a later phase defines an explicit reviewed network path.
 
 Build the dedicated image with `docker build -t macs-sandbox:phase3 -f sandbox/Dockerfile .`. The CLI can then call an approved tool through `npm run cli -- tool <run-id> <agent-id> <tool> <json-input> [approval-id]`, and resolve a pending request with `npm run cli -- approve <run-id> <approval-id> approved "reason"`.
