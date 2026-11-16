@@ -9,6 +9,8 @@ Status: implemented and smoke-tested. This phase creates teams, role sessions, a
 - src/events/event-log.ts writes one JSON event per line under runs/<run_id>/events.jsonl and can replay events.
 - src/runtime/phase-one-runtime.ts creates a stable run/team record, one private workspace per role, one Pi session per role, and resumable state under runs/<run_id>/state.json.
 - src/providers/provider.ts defines the provider-neutral contract. src/providers/fake-provider.ts gives deterministic local responses and makes no network calls.
+- src/config/runtime-config.ts defines the root, Pi root, model, and provider allow-list without storing secrets.
+- src/gateway/pi-gateway.ts is the project-owned gateway used by the CLI; it keeps transport code separate from the runtime.
 - src/cli.ts exposes run, resume, and status commands. The later HITL, task graph, tool, and report commands use the same run/event boundary.
 
 ## Usage
@@ -30,7 +32,7 @@ The runtime does not send a prompt to a live model. The Pi SDK session is create
 ## Validation evidence
 
 - npm run typecheck passes.
-- npm test passes 2 tests: deterministic fake-provider behavior and create/persist/resume of two Pi role sessions.
+- npm test passes 4 tests: deterministic fake-provider behavior, create/persist/resume of two Pi role sessions, provider allow-list enforcement, and Gateway wiring.
 - npm run build passes.
 - Direct CLI smoke test creates a four-role run with 5 events, reports running, resumes it, and reports 10 events.
 

@@ -9,6 +9,7 @@ Phase 0 froze the system boundary, internal contracts, provider policy, sandbox 
 - [Chinese threat-model copy](docs/PHASE_0_THREAT_MODEL_zh.md)
 - [Chinese acceptance copy](docs/PHASE_0_ACCEPTANCE_zh.md)
 - [Phase 1 runtime skeleton](docs/PHASE_1_RUNTIME.md)
+- [Phase 1 runtime skeleton (Chinese)](docs/PHASE_1_RUNTIME_zh.md)
 - [Course Mid-Test scenarios](Mid_Test/README.md)
 
-Pi is pinned to @earendil-works/pi-coding-agent@1.5.2 in package-lock.json. No API key is stored in this repository.
+Pi is pinned to @earendil-works/pi-coding-agent@1.5.2 in package-lock.json. The CLI enters through `src/gateway/pi-gateway.ts`; runtime wiring is loaded by `src/config/runtime-config.ts`. No API key is stored in this repository.

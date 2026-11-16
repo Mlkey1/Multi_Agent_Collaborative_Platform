@@ -6,6 +6,8 @@ import { test } from "node:test";
 import { DeterministicFakeProvider } from "../src/providers/fake-provider.js";
 import { PinnedPiAdapter } from "../src/pi_adapter/pi-adapter.js";
 import { PhaseOneRuntime } from "../src/runtime/phase-one-runtime.js";
+import { createDefaultGateway } from "../src/gateway/pi-gateway.js";
+import { loadRuntimeConfig } from "../src/config/runtime-config.js";
 
 const roles = [
   { agent_id: "lead", role: "Technical Lead", prompt: "Lead.", capabilities: ["planning"] },
@@ -36,4 +38,25 @@ test("runtime creates role sessions, persists state, and resumes the same run", 
   const statusAfter = await runtime.status(record.run_id);
   assert.equal(statusAfter.event_count, 6);
   await runtime.close(resumed);
+});
+
+test("runtime config rejects forbidden or unknown provider names", () => {
+  assert.throws(
+    () => loadRuntimeConfig({ MACS_PROVIDER: "openai" }, "C:\\workspace"),
+    /Unsupported provider 'openai'/,
+  );
+  assert.throws(
+    () => loadRuntimeConfig({ MACS_PROVIDER: "anthropic" }, "C:\\workspace"),
+    /Unsupported provider 'anthropic'/,
+  );
+});
+
+test("gateway owns the CLI boundary and uses configured roots", async () => {
+  const root = await mkdtemp(join(tmpdir(), "macs-phase1-gateway-"));
+  const config = loadRuntimeConfig({ MACS_ROOT: root, MACS_PROVIDER: "fake" }, root);
+  const gateway = createDefaultGateway(config);
+  const record = await gateway.run("team-gateway", "scenario-1", "gateway smoke test");
+  assert.equal(record.team_id, "team-gateway");
+  assert.equal((await gateway.status(record.run_id)).event_count, 5);
+  await gateway.close(record);
 });

@@ -1,0 +1,39 @@
+import { PinnedPiAdapter } from "../pi_adapter/pi-adapter.js";
+import type { CreateRunInput, RoleDefinition, RunRecord } from "../domain/contracts.js";
+import { PhaseOneRuntime } from "../runtime/phase-one-runtime.js";
+import { loadRuntimeConfig, DEFAULT_ROLES, type RuntimeConfig } from "../config/runtime-config.js";
+
+/** Project-owned gateway boundary for CLI and future UI transports. */
+export class PiGateway {
+  public constructor(
+    private readonly runtime: PhaseOneRuntime,
+    private readonly roles: RoleDefinition[] = DEFAULT_ROLES,
+  ) {}
+
+  public async run(teamId: string, scenarioId: string, objective: string): Promise<RunRecord> {
+    const input: CreateRunInput = {
+      team_id: teamId,
+      scenario_id: scenarioId,
+      objective,
+      roles: this.roles,
+    };
+    return this.runtime.createRun(input);
+  }
+
+  public resume(runId: string): Promise<RunRecord> {
+    return this.runtime.resumeRun(runId);
+  }
+
+  public status(runId: string): ReturnType<PhaseOneRuntime["status"]> {
+    return this.runtime.status(runId);
+  }
+
+  public close(record: RunRecord): Promise<void> {
+    return this.runtime.close(record);
+  }
+}
+
+export function createDefaultGateway(config: RuntimeConfig = loadRuntimeConfig()): PiGateway {
+  const runtime = new PhaseOneRuntime(config.rootDir, new PinnedPiAdapter(config.piRoot));
+  return new PiGateway(runtime);
+}
