@@ -2,6 +2,7 @@ import { PinnedPiAdapter } from "../pi_adapter/pi-adapter.js";
 import type { CreateRunInput, RoleDefinition, RunRecord } from "../domain/contracts.js";
 import { PhaseOneRuntime } from "../runtime/phase-one-runtime.js";
 import { loadRuntimeConfig, DEFAULT_ROLES, type RuntimeConfig } from "../config/runtime-config.js";
+import { PhaseTwoRuntime } from "../collaboration/phase-two-runtime.js";
 
 /** Project-owned gateway boundary for CLI and future UI transports. */
 export class PiGateway {
@@ -30,6 +31,14 @@ export class PiGateway {
 
   public close(record: RunRecord): Promise<void> {
     return this.runtime.close(record);
+  }
+
+  public openCollaboration(runId: string): Promise<PhaseTwoRuntime> {
+    return PhaseTwoRuntime.open(this.runtimeRoot, runId);
+  }
+
+  private get runtimeRoot(): string {
+    return this.runtime.rootDirectory;
   }
 }
 

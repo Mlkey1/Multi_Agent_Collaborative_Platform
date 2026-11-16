@@ -8,6 +8,7 @@ import { PinnedPiAdapter } from "../src/pi_adapter/pi-adapter.js";
 import { PhaseOneRuntime } from "../src/runtime/phase-one-runtime.js";
 import { createDefaultGateway } from "../src/gateway/pi-gateway.js";
 import { loadRuntimeConfig } from "../src/config/runtime-config.js";
+import { PhaseTwoRuntime } from "../src/collaboration/phase-two-runtime.js";
 
 const roles = [
   { agent_id: "lead", role: "Technical Lead", prompt: "Lead.", capabilities: ["planning"] },
@@ -58,5 +59,59 @@ test("gateway owns the CLI boundary and uses configured roots", async () => {
   const record = await gateway.run("team-gateway", "scenario-1", "gateway smoke test");
   assert.equal(record.team_id, "team-gateway");
   assert.equal((await gateway.status(record.run_id)).event_count, 5);
+  assert.equal((await gateway.openCollaboration(record.run_id)).status().run_id, record.run_id);
   await gateway.close(record);
+});
+
+test("phase two routes direct and group messages through a persisted bus", async () => {
+  const root = await mkdtemp(join(tmpdir(), "macs-phase2-message-"));
+  const runtime = new PhaseOneRuntime(root, new PinnedPiAdapter(join(root, "pi")));
+  const record = await runtime.createRun({ team_id: "team-2", scenario_id: "scenario-1", objective: "collaborate", roles: [
+    { agent_id: "coordinator", role: "Coordinator", prompt: "Coordinate.", capabilities: ["delegation", "planning"] },
+    { agent_id: "researcher", role: "Researcher", prompt: "Research.", capabilities: ["research"] },
+  ] });
+  const collaboration = await PhaseTwoRuntime.open(root, record.run_id);
+  await collaboration.sendMessage({ message_type: "direct_message", sender_id: "coordinator", recipient_id: "researcher", content: "Please investigate." });
+  await collaboration.sendMessage({ message_type: "group_message", sender_id: "researcher", group_id: "team", content: "I accepted the task." });
+  assert.equal((await collaboration.messages.direct("researcher")).length, 1);
+  assert.equal((await collaboration.messages.group("team")).length, 1);
+  await runtime.close(record);
+});
+
+test("phase two delegates dependent tasks and schedules fixed test messages", async () => {
+  const root = await mkdtemp(join(tmpdir(), "macs-phase2-task-"));
+  const runtime = new PhaseOneRuntime(root, new PinnedPiAdapter(join(root, "pi")));
+  const record = await runtime.createRun({ team_id: "team-2", scenario_id: "scenario-1", objective: "build", roles: [
+    { agent_id: "coordinator", role: "Coordinator", prompt: "Coordinate.", capabilities: ["delegation", "planning"] },
+    { agent_id: "builder", role: "Builder", prompt: "Build.", capabilities: ["code"] },
+    { agent_id: "reviewer", role: "Reviewer", prompt: "Review.", capabilities: ["qa"] },
+  ] });
+  const collaboration = await PhaseTwoRuntime.open(root, record.run_id);
+  const build = await collaboration.delegate({ requester_id: "coordinator", title: "Build artifact", description: "Create it", required_capabilities: ["code"] });
+  const review = await collaboration.createTask({ title: "Review artifact", description: "Check it", dependencies: [build.task_id], owner_id: "reviewer" }, "coordinator");
+  assert.equal((await collaboration.tasks.ready()).map((task) => task.task_id).includes(build.task_id), true);
+  await collaboration.runReady(async (task) => {
+    await collaboration.sendMessage({ message_type: "direct_message", sender_id: task.owner_id ?? "scheduler", recipient_id: "coordinator", task_id: task.task_id, content: `Completed ${task.title}` });
+  });
+  assert.equal((await collaboration.tasks.get(build.task_id)).state, "completed");
+  assert.equal((await collaboration.tasks.get(review.task_id)).state, "completed");
+  await runtime.close(record);
+});
+
+test("phase two pauses for HITL approval and resumes only after approval", async () => {
+  const root = await mkdtemp(join(tmpdir(), "macs-phase2-hitl-"));
+  const runtime = new PhaseOneRuntime(root, new PinnedPiAdapter(join(root, "pi")));
+  const record = await runtime.createRun({ team_id: "team-2", scenario_id: "scenario-1", objective: "publish", roles: [
+    { agent_id: "coordinator", role: "Coordinator", prompt: "Coordinate.", capabilities: ["delegation"] },
+    { agent_id: "builder", role: "Builder", prompt: "Build.", capabilities: ["code"] },
+  ] });
+  const collaboration = await PhaseTwoRuntime.open(root, record.run_id);
+  const task = await collaboration.createTask({ title: "Publish", description: "Publish externally", owner_id: "builder" }, "coordinator");
+  const approval = await collaboration.requestApproval({ task_id: task.task_id, requester_id: "builder", action: "external_publish", reason: "The artifact is ready." });
+  assert.equal(collaboration.status().state, "paused");
+  assert.equal((await collaboration.tasks.get(task.task_id)).state, "awaiting_human");
+  await collaboration.resolveApproval(approval.approval_id, "approved", "human", "Approved for release");
+  assert.equal(collaboration.status().state, "running");
+  assert.equal((await collaboration.tasks.get(task.task_id)).state, "queued");
+  await runtime.close(record);
 });

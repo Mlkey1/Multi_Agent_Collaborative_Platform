@@ -15,6 +15,10 @@ export class PhaseOneRuntime {
     this.eventLog = new EventLog(join(rootDir, "runs"));
   }
 
+  public get rootDirectory(): string {
+    return this.rootDir;
+  }
+
   public async createRun(input: CreateRunInput): Promise<RunRecord> {
     if (!input.objective.trim()) throw new Error("objective must not be empty");
     if (input.roles.length === 0) throw new Error("at least one role is required");

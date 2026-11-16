@@ -94,3 +94,59 @@ export interface CreateRunInput {
   objective: string;
   roles: RoleDefinition[];
 }
+
+export interface MessageEnvelope {
+  message_id: string;
+  message_type: MessageType;
+  run_id: string;
+  team_id: string;
+  sender_id: string;
+  recipient_id: string | null;
+  group_id: string | null;
+  task_id: string | null;
+  sent_at: string;
+  content: string;
+  metadata: Record<string, unknown>;
+}
+
+export interface TaskRecord {
+  task_id: string;
+  run_id: string;
+  parent_task_id: string | null;
+  title: string;
+  description: string;
+  required: boolean;
+  owner_id: string | null;
+  dependencies: string[];
+  state: TaskState;
+  retries: number;
+  max_retries: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateTaskInput {
+  parent_task_id?: string | null;
+  title: string;
+  description: string;
+  required?: boolean;
+  owner_id?: string | null;
+  dependencies?: string[];
+  max_retries?: number;
+}
+
+export type ApprovalState = "pending" | "approved" | "rejected";
+
+export interface ApprovalRecord {
+  approval_id: string;
+  run_id: string;
+  task_id: string | null;
+  requester_id: string;
+  action: string;
+  reason: string;
+  state: ApprovalState;
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolution_note: string | null;
+}
