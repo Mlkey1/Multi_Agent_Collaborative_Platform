@@ -1,4 +1,4 @@
-import { createAgentSession, SessionManager, type AgentSession } from "@mariozechner/pi-coding-agent";
+import { createAgentSession, SessionManager, type AgentSession } from "@earendil-works/pi-coding-agent";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { PiSessionHandle } from "../domain/contracts.js";

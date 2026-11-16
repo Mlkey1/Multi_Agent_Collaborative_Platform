@@ -8,7 +8,7 @@
 
 | 编号 | 决策 | 基线 |
 |---|---|---|
-| D-001 | Pi 边界 | 所有 Pi 相关代码只允许进入 `pi_adapter`；业务模块只依赖项目内部接口。已锁定 `@mariozechner/pi-coding-agent@0.73.1` 及 npm 完整性哈希。 |
+| D-001 | Pi 边界 | 所有 Pi 相关代码只允许进入 `pi_adapter`；业务模块只依赖项目内部接口。已锁定 `@earendil-works/pi-coding-agent@1.5.2` 及 npm 完整性哈希。 |
 | D-002 | 宿主运行时 | Node.js 24.15.0、TypeScript、CLI 优先。当前环境已检测到 Node `v24.15.0`。 |
 | D-003 | 模型 | 默认 DeepSeek，支持 HKGAI；禁止 OpenAI/Anthropic 配置、调用和静默回退。 |
 | D-004 | Provider 接口 | 内部统一请求/响应契约；HTTP、认证、流式细节封装在 `llm_provider`。密钥只能从环境或密钥管理器读取。 |
@@ -21,7 +21,7 @@
 | D-011 | Git | `main` 为发布分支；工作分支采用 `phase/<number>-<topic>` 或 `feat/<topic>`，提交格式为 `type(scope): summary`。当前目录尚未初始化 Git。 |
 | D-012 | 标识和时间 | 持久化使用 UTC RFC 3339，run/task/message/event/artifact/approval 使用 UUIDv4；CLI 展示本地时间。 |
 
-用户已确认解析课程认可的 Pi 包；`@mariozechner/pi-coding-agent@0.73.1` 已写入 `package.json` 和 `package-lock.json`。npm 提示该包族未来迁移到 `@earendil-works`，因此所有 Pi 依赖继续隔离在 `pi_adapter`，便于后续局部迁移。
+用户已确认升级到维护中的 Pi 包；`@earendil-works/pi-coding-agent@1.5.2` 已写入 `package.json` 和 `package-lock.json`，所有 Pi 依赖继续隔离在 `pi_adapter`。
 
 ## 内部契约和验收
 

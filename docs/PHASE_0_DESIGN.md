@@ -8,7 +8,7 @@ Scope: the Evolutionary Multi-Agent Collaboration System described by the course
 
 | ID | Decision | Baseline | Status / evidence |
 |---|---|---|---|
-| D-001 | Runtime boundary | All Pi-specific code is isolated behind `pi_adapter`. Business modules use project interfaces only. | **Accepted and locked**: `@mariozechner/pi-coding-agent@0.73.1`; npm integrity `sha512-gXQh3SaZmWTfVMc4Ao5+LGbVeKvzyO7tolok0nLsZgq9nGjZx/EEU3NM8C+qUnB4Nvs2rswG5qOVgLzQkq0fHQ==`. |
+| D-001 | Runtime boundary | All Pi-specific code is isolated behind `pi_adapter`. Business modules use project interfaces only. | **Accepted and locked**: `@earendil-works/pi-coding-agent@1.5.2`; npm integrity `sha512-mUWI04rqF1Vd/m1q+Ps1XeWsTXEVvRUnsmRa83I3Dzua0Tx5bYS93imeqtIfrXf7PkkaR6ERz+AuQhIJlom5yA==`. |
 | D-002 | Host runtime | Node.js 24.15.0 LTS line, TypeScript, and a CLI-first entry point. | **Accepted locally**: `node --version` returned `v24.15.0`. |
 | D-003 | LLM policy | DeepSeek is the default provider; HKGAI is the supported alternative. OpenAI and Anthropic providers, configuration keys, and fallback paths are forbidden. | **Accepted**. Provider adapters expose one internal contract and never expose secrets to events or prompts. |
 | D-004 | Provider contract | Internal request/response types are provider-neutral: model, messages, tools, temperature, cancellation, usage, finish reason, and error. Provider-specific HTTP/auth/streaming code stays in `llm_provider`. | **Accepted**. Keys are read only from environment/secret storage at runtime. |
@@ -21,7 +21,7 @@ Scope: the Evolutionary Multi-Agent Collaboration System described by the course
 | D-011 | Git | `main` is the release branch. Work uses `phase/<number>-<topic>` or `feat/<topic>` branches; commits use `type(scope): summary`. Every phase has at least one reviewable commit. | **Accepted**. The repository was initialized for the Phase 0 commit; subsequent phases use reviewable commits. |
 | D-012 | Time and IDs | Store UTC RFC 3339 timestamps; generate UUIDv4 IDs for runs, tasks, messages, events, artifacts, and approvals. Display local time only in the CLI. | **Accepted**. |
 
-The user-approved Pi package was resolved from npm and pinned in `package.json` and `package-lock.json`. npm reports that this package family is deprecated in favor of `@earendil-works`; the project keeps the approved package for compatibility and isolates it behind `pi_adapter` so a future migration remains localized. No business module imports Pi directly.
+The maintained Pi package was resolved from npm and pinned in `package.json` and `package-lock.json`. No business module imports Pi directly; future Pi changes remain localized in `pi_adapter`.
 
 ## 2. System boundary
 

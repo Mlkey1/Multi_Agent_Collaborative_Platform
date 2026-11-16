@@ -27,12 +27,12 @@ Workspace: `C:\learning\2026fall\nlp\finalproject`
 | Mid-Test README and all nine scenario inputs read | Pass |
 | Local Node runtime | `v24.15.0` detected |
 | Docker CLI | `29.8.0` detected; Docker config emitted an access warning, so container isolation is not yet validated |
-| Pi package/version | `@mariozechner/pi-coding-agent@0.73.1`; npm integrity `sha512-gXQh3SaZmWTfVMc4Ao5+LGbVeKvzyO7tolok0nLsZgq9nGjZx/EEU3NM8C+qUnB4Nvs2rswG5qOVgLzQkq0fHQ==`; pinned in `package-lock.json` |
+| Pi package/version | `@earendil-works/pi-coding-agent@1.5.2`; npm integrity `sha512-mUWI04rqF1Vd/m1q+Ps1XeWsTXEVvRUnsmRa83I3Dzua0Tx5bYS93imeqtIfrXf7PkkaR6ERz+AuQhIJlom5yA==`; pinned in `package-lock.json` |
 | Git repository | Initialized on `main` for the Phase 0 commit |
 
 ## Decisions confirmed by the requester
 
-1. **Pi dependency pin:** use `@mariozechner/pi-coding-agent`, resolved as `0.73.1` and locked with its npm integrity hash.
+1. **Pi dependency pin:** use `@earendil-works/pi-coding-agent`, resolved as `1.5.2` and locked with its npm integrity hash.
 2. **Provider for contract tests:** use a deterministic local fake provider with the DeepSeek/HKGAI internal contract; no external model calls are made without credentials.
 3. **HTML exception:** securities Task 2 may emit a self-contained UTF-8 `.html` artifact; other document outputs remain `.md`/`.txt`.
 

@@ -11,4 +11,4 @@ Phase 0 froze the system boundary, internal contracts, provider policy, sandbox 
 - [Phase 1 runtime skeleton](docs/PHASE_1_RUNTIME.md)
 - [Course Mid-Test scenarios](Mid_Test/README.md)
 
-Pi is pinned to @mariozechner/pi-coding-agent@0.73.1 in package-lock.json. No API key is stored in this repository.
+Pi is pinned to @earendil-works/pi-coding-agent@1.5.2 in package-lock.json. No API key is stored in this repository.

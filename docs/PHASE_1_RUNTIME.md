@@ -4,7 +4,7 @@ Status: implemented and smoke-tested. This phase creates teams, role sessions, a
 
 ## What is implemented
 
-- src/pi_adapter/pi-adapter.ts is the only Pi import boundary. It pins the SDK at @mariozechner/pi-coding-agent@0.73.1, creates sessions with all Pi built-in tools disabled, and reopens persisted session files.
+- src/pi_adapter/pi-adapter.ts is the only Pi import boundary. It pins the SDK at @earendil-works/pi-coding-agent@1.5.2, creates sessions with all Pi built-in tools disabled, and reopens persisted session files.
 - src/domain/contracts.ts defines the project-owned event, role, run, task-state, and message types.
 - src/events/event-log.ts writes one JSON event per line under runs/<run_id>/events.jsonl and can replay events.
 - src/runtime/phase-one-runtime.ts creates a stable run/team record, one private workspace per role, one Pi session per role, and resumable state under runs/<run_id>/state.json.
@@ -39,5 +39,5 @@ The runtime does not send a prompt to a live model. The Pi SDK session is create
 - The event log is append-only at the application boundary but does not yet have hash chaining or multi-process locking.
 - The runtime uses generic demonstration roles; scenario loader integration comes next.
 - No scheduler, delegation policy, HITL state machine, tool registry, or Docker enforcement is active yet.
-- npm marks the approved @mariozechner/pi-* package family deprecated in favor of @earendil-works; the dependency remains pinned because the requester selected the approved package, and the adapter keeps migration localized.
-- npm audit currently reports 10 transitive vulnerabilities (2 moderate, 8 high) for the installed dependency graph. They were not auto-fixed because changing the pinned Pi graph would invalidate the approved runtime baseline; review and update the dependency pin before release.
+- The maintained package is a major-version upgrade from the original 0.73.1 baseline; the adapter boundary limits the current source change to the package import, but future Pi API changes still require adapter-level verification.
+- The migrated production dependency graph currently reports zero vulnerabilities with npm audit; this does not replace the project's provider allow-list, sandbox tests, or runtime security review.
