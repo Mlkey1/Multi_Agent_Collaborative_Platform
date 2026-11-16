@@ -35,6 +35,7 @@ export class HttpChatProvider implements LlmProvider {
       model: request.model || this.options.defaultModel,
       messages: request.messages,
       ...(request.temperature === undefined ? {} : { temperature: request.temperature }),
+      ...(request.max_tokens === undefined ? {} : { max_tokens: request.max_tokens }),
       ...(request.tools === undefined ? {} : { tools: request.tools }),
     };
     try {

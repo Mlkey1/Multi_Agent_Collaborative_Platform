@@ -23,11 +23,12 @@ test("HTTP provider parses chat responses without exposing the API key", async (
   try {
   await withMockProvider((body, authorization) => {
     assert.equal(body.model, "mock-model");
+    assert.equal(body.max_tokens, 128);
     assert.equal(authorization, "Bearer test-secret");
     return { choices: [{ message: { content: "hello" }, finish_reason: "stop" }], usage: { prompt_tokens: 2, completion_tokens: 3, total_tokens: 5 } };
   }, async (endpoint) => {
     const provider = new HttpChatProvider({ provider: "hkgai", endpoint, apiKey: "test-secret", defaultModel: "mock-model" });
-    const response = await provider.complete({ model: "mock-model", messages: [{ role: "user", content: "hi" }] });
+    const response = await provider.complete({ model: "mock-model", messages: [{ role: "user", content: "hi" }], max_tokens: 128 });
     assert.deepEqual(response, { provider: "hkgai", model: "mock-model", content: "hello", finish_reason: "stop", usage: { input_tokens: 2, output_tokens: 3, total_tokens: 5 } });
   });
   } finally {

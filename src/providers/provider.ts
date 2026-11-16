@@ -7,6 +7,8 @@ export interface LlmRequest {
   model: string;
   messages: LlmMessage[];
   temperature?: number;
+  /** Provider-neutral completion budget; reasoning models may need this to emit content. */
+  max_tokens?: number;
   tools?: unknown[];
   signal?: AbortSignal;
 }
