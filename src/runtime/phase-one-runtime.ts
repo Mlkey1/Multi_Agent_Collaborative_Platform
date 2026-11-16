@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import type { CreateRunInput, EventType, RunRecord } from "../domain/contracts.js";
 import { EventLog } from "../events/event-log.js";
 import type { PiSessionAdapter } from "../pi_adapter/pi-adapter.js";
+import { WorkspaceManager } from "../isolation/workspace-manager.js";
 
 export class PhaseOneRuntime {
   private readonly eventLog: EventLog;
@@ -22,11 +23,14 @@ export class PhaseOneRuntime {
   public async createRun(input: CreateRunInput): Promise<RunRecord> {
     if (!input.objective.trim()) throw new Error("objective must not be empty");
     if (input.roles.length === 0) throw new Error("at least one role is required");
+    const roleIds = input.roles.map((role) => role.agent_id);
+    if (new Set(roleIds).size !== roleIds.length || roleIds.some((id) => !/^[a-zA-Z0-9_-]+$/.test(id))) throw new Error("role ids must be unique safe path segments");
     const runId = randomUUID();
     const now = new Date().toISOString();
     const sessions = [];
+    const workspaces = new WorkspaceManager(this.rootDir, runId);
     for (const role of input.roles) {
-      const workspace = join(this.rootDir, "workspaces", runId, role.agent_id);
+      const workspace = await workspaces.ensure(role.agent_id);
       const result = await this.pi.create({ runId, agentId: role.agent_id, workspace });
       sessions.push(result.handle);
     }
@@ -58,6 +62,7 @@ export class PhaseOneRuntime {
   }
 
   public async resumeRun(runId: string): Promise<RunRecord> {
+    if (!/^[0-9a-f-]{36}$/i.test(runId)) throw new Error("invalid run id");
     const record = await this.readRecord(runId);
     if (record.state === "completed" || record.state === "cancelled") return record;
     const sessions = [];
@@ -75,9 +80,9 @@ export class PhaseOneRuntime {
         session_id: result.handle.session_id,
       });
     }
-    const resumed: RunRecord = { ...record, state: "running", updated_at: new Date().toISOString(), sessions };
+    const resumed: RunRecord = { ...record, state: record.state === "paused" ? "paused" : "running", updated_at: new Date().toISOString(), sessions };
     await this.writeRecord(resumed);
-    await this.append(resumed, "run_resumed", "human", traceId, {});
+    if (resumed.state === "running") await this.append(resumed, "run_resumed", "human", traceId, {});
     return resumed;
   }
 
@@ -109,6 +114,7 @@ export class PhaseOneRuntime {
   }
 
   private async readRecord(runId: string): Promise<RunRecord> {
+    if (!/^[0-9a-f-]{36}$/i.test(runId)) throw new Error("invalid run id");
     const path = join(this.rootDir, "runs", runId, "state.json");
     return JSON.parse(await readFile(path, "utf8")) as RunRecord;
   }

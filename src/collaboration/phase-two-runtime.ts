@@ -7,6 +7,13 @@ import { HitlStateMachine } from "./hitl-state-machine.js";
 import { MessageBus, type SendMessageInput } from "./message-bus.js";
 import { TaskGraph } from "./task-graph.js";
 import { TaskScheduler, type TaskExecutor } from "./scheduler.js";
+import { WorkspaceManager } from "../isolation/workspace-manager.js";
+import { ArtifactExchange } from "../isolation/artifact-exchange.js";
+import { HostProcessSandbox } from "../isolation/host-process-sandbox.js";
+import { DockerSandbox } from "../isolation/docker-sandbox.js";
+import { ToolRegistry } from "../tools/tool-registry.js";
+import { ToolService } from "../tools/tool-service.js";
+import { GitTools } from "../tools/git-tools.js";
 
 /** Runtime composition for phase two: collaboration is still model-independent. */
 export class PhaseTwoRuntime {
@@ -30,6 +37,7 @@ export class PhaseTwoRuntime {
   }
 
   public static async open(rootDir: string, runId: string): Promise<PhaseTwoRuntime> {
+    if (!/^[0-9a-f-]{36}$/i.test(runId)) throw new Error("invalid run id");
     const path = join(rootDir, "runs", runId, "state.json");
     const record = JSON.parse(await readFile(path, "utf8")) as RunRecord;
     return new PhaseTwoRuntime(rootDir, record);
@@ -65,7 +73,28 @@ export class PhaseTwoRuntime {
     return this.scheduler.runReady(executor, actorId);
   }
 
-  public async requestApproval(input: { task_id?: string | null; requester_id: string; action: string; reason: string }) {
+  public openTools(options: { sandbox?: "host" | "docker"; dockerImage?: string; allowHtml?: boolean } = {}): ToolService {
+    const workspaces = new WorkspaceManager(this.rootDir, this.record.run_id);
+    if (process.env.MACS_SANDBOX && !["docker", "host"].includes(process.env.MACS_SANDBOX)) throw new Error("MACS_SANDBOX must be docker or host");
+    const sandboxMode = options.sandbox ?? (process.env.MACS_SANDBOX === "host" ? "host" : "docker");
+    const sandbox = sandboxMode === "docker"
+      ? new DockerSandbox(workspaces, options.dockerImage ?? process.env.MACS_DOCKER_IMAGE ?? "macs-sandbox:phase3")
+      : new HostProcessSandbox(workspaces);
+    return new ToolService({
+      runId: this.record.run_id,
+      teamId: this.record.team_id,
+      registry: new ToolRegistry(this.record.roles),
+      workspaces,
+      artifacts: new ArtifactExchange(join(this.rootDir, "runs"), this.record.run_id, this.record.team_id, workspaces, this.eventLog, options.allowHtml ?? false),
+      sandbox,
+      git: new GitTools(sandbox),
+      approvals: this.approvals,
+      requestApproval: (input) => this.requestApproval(input),
+      eventLog: this.eventLog,
+    });
+  }
+
+  public async requestApproval(input: { task_id?: string | null; requester_id: string; action: string; reason: string; context_hash?: string | null }) {
     const approval = await this.approvals.request(input);
     if (approval.task_id) {
       const task = await this.tasks.get(approval.task_id);
@@ -82,7 +111,8 @@ export class PhaseTwoRuntime {
       const next: TaskState = decision === "approved" ? "queued" : "cancelled";
       if (task.state === "awaiting_human") await this.tasks.transition(task.task_id, next, actorId, note ?? `human ${decision}`);
     }
-    if (decision === "approved" && this.record.state === "paused") await this.setRunState("running", "run_resumed", actorId, { approval_id: approval.approval_id });
+    const pending = (await this.approvals.list()).some((item) => item.state === "pending");
+    if (!pending && this.record.state === "paused") await this.setRunState("running", "run_resumed", actorId, { approval_id: approval.approval_id });
     return approval;
   }
 

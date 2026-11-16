@@ -25,3 +25,4 @@ Thumbs.db
 # Local caches
 .npm/
 .cache/
+.local/

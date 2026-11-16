@@ -14,9 +14,9 @@ export interface RuntimeConfig {
 /** The generic roles used by the phase-one CLI smoke path. Scenario mapping comes later. */
 export const DEFAULT_ROLES: RoleDefinition[] = [
   { agent_id: "coordinator", role: "Coordinator", prompt: "Coordinate the run.", capabilities: ["planning", "delegation"] },
-  { agent_id: "researcher", role: "Researcher", prompt: "Gather evidence.", capabilities: ["research"] },
-  { agent_id: "builder", role: "Builder", prompt: "Build the requested artifact.", capabilities: ["code", "artifacts"] },
-  { agent_id: "reviewer", role: "Reviewer", prompt: "Review outputs and acceptance criteria.", capabilities: ["qa", "review"] },
+  { agent_id: "researcher", role: "Researcher", prompt: "Gather evidence.", capabilities: ["research", "file"] },
+  { agent_id: "builder", role: "Builder", prompt: "Build the requested artifact.", capabilities: ["code", "file", "artifacts"] },
+  { agent_id: "reviewer", role: "Reviewer", prompt: "Review outputs and acceptance criteria.", capabilities: ["qa", "review", "file", "artifacts"] },
 ];
 
 /**

@@ -25,7 +25,11 @@ export class HitlStateMachine {
     }
   }
 
-  public async request(input: { task_id?: string | null; requester_id: string; action: string; reason: string }): Promise<ApprovalRecord> {
+  public async get(approvalId: string): Promise<ApprovalRecord | null> {
+    return (await this.list()).find((approval) => approval.approval_id === approvalId) ?? null;
+  }
+
+  public async request(input: { task_id?: string | null; requester_id: string; action: string; reason: string; context_hash?: string | null }): Promise<ApprovalRecord> {
     if (!input.action.trim() || !input.reason.trim()) throw new Error("approval action and reason are required");
     const approval: ApprovalRecord = {
       approval_id: randomUUID(),
@@ -34,6 +38,7 @@ export class HitlStateMachine {
       requester_id: input.requester_id,
       action: input.action,
       reason: input.reason,
+      context_hash: input.context_hash ?? null,
       state: "pending",
       created_at: new Date().toISOString(),
       resolved_at: null,
@@ -54,6 +59,7 @@ export class HitlStateMachine {
   }
 
   public async resolve(approvalId: string, decision: "approved" | "rejected", actorId: string, note?: string): Promise<ApprovalRecord> {
+    if (actorId !== "human") throw new Error("only the trusted human gateway can resolve approvals");
     const approvals = await this.list();
     const index = approvals.findIndex((approval) => approval.approval_id === approvalId);
     if (index < 0) throw new Error(`approval not found: ${approvalId}`);
@@ -77,6 +83,21 @@ export class HitlStateMachine {
       payload: { approval: resolved },
     });
     return resolved;
+  }
+
+  public async consume(approvalId: string, contextHash: string, actorId: string): Promise<void> {
+    if (!/^[0-9a-f-]{36}$/i.test(approvalId)) throw new Error("invalid approval id");
+    const approval = await this.get(approvalId);
+    if (!approval || approval.state !== "approved" || approval.resolved_by !== "human" || approval.context_hash !== contextHash || approval.requester_id !== actorId) throw new Error("approval does not authorize this operation");
+    const directory = join(this.runsRoot, this.runId, "approval_uses");
+    await mkdir(directory, { recursive: true });
+    try {
+      await writeFile(join(directory, `${approvalId}.json`), JSON.stringify({ context_hash: contextHash, used_at: new Date().toISOString() }), { encoding: "utf8", flag: "wx" });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST") throw new Error("approval has already been consumed");
+      throw error;
+    }
+    await this.eventLog.append({ event_type: "approval_consumed", run_id: this.runId, team_id: this.teamId, task_id: approval.task_id, actor_id: actorId, trace_id: approvalId, payload: { approval_id: approvalId, context_hash: contextHash } });
   }
 
   private async write(approvals: ApprovalRecord[]): Promise<void> {

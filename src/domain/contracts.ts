@@ -40,6 +40,7 @@ export type EventType =
   | "tool_result"
   | "approval_requested"
   | "approval_resolved"
+  | "approval_consumed"
   | "artifact_published"
   | "memory_retrieved"
   | "memory_update_proposed"
@@ -144,9 +145,23 @@ export interface ApprovalRecord {
   requester_id: string;
   action: string;
   reason: string;
+  context_hash: string | null;
   state: ApprovalState;
   created_at: string;
   resolved_at: string | null;
   resolved_by: string | null;
   resolution_note: string | null;
+}
+
+export interface ArtifactRecord {
+  artifact_id: string;
+  run_id: string;
+  task_id: string | null;
+  agent_id: string;
+  shared_with: string[];
+  filename: string;
+  relative_path: string;
+  bytes: number;
+  sha256: string;
+  created_at: string;
 }
