@@ -12,6 +12,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test test/**/*.test.ts",
+    "test:provider-live": "tsx --test test/provider-live.integration.ts",
     "cli": "tsx src/cli.ts"
   },
   "keywords": [],

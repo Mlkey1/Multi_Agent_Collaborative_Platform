@@ -1,7 +1,7 @@
 ﻿# Evolutionary Multi-Agent Collaboration System
 ## Pi Framework Implementation Plan
 
-> 状态：阶段 0 已冻结；阶段 1 运行时骨架、阶段 2 协作核心、阶段 3 工具与隔离、阶段 4 记忆与演化、阶段 5 Harness 与报告已实现并验证。当前进入阶段 6 Mid-Test 回归准备。
+> 状态：阶段 0 已冻结；阶段 1 运行时骨架、阶段 2 协作核心、阶段 3 工具与隔离、阶段 4 记忆与演化、阶段 5 Harness 与报告已实现并验证；HKGAI 真实 Provider 测试已通过。当前进入阶段 6 Mid-Test 回归准备。
 >
 > 依据：完整期末项目规格、`Mid_Test/README.md` 以及三个 Mid-Test 场景。
 
@@ -103,12 +103,16 @@ flowchart TD
 
 ### 4.3 模型适配
 
-规划一个 `llm_provider` 接口，只允许两个实现：
+项目已经实现一个 `llm_provider` 接口，并只允许两个真实实现：
 
 - `DeepSeekProvider`；
 - `HKGAIProvider`。
 
-模型名称、API 地址和密钥从环境变量或密钥管理器读取，不写入仓库。Provider 必须记录模型、请求时间、token 使用量（若接口提供）和错误信息，但不得记录 API 密钥。任何 OpenAI/Anthropic 配置、调用或回退路径都应在设计审查中被排除。
+HKGAI 通过 `MACS_PROVIDER=hkgai`、`HKGAI_BASE_URL`、`HKGAI_MODEL` 和 `HKGAI_API_KEY` 配置；`MACS_MODEL` 可以覆盖默认模型。密钥只从进程环境读取，不写入仓库、`RuntimeConfig`、事件、提示词或 Git。HTTP 适配器强制 HTTPS、限制响应大小和超时，并透传 `max_tokens`，以支持 reasoning 模型返回内容。当前 `@earendil-works/pi-coding-agent@1.5.2` 只作为 Pi 运行时，Provider 请求仍经过项目自己的接口和策略边界。
+
+真实 Provider 验收使用 `npm run test:provider-live`。该测试缺少任何必需环境变量、请求失败或返回空 assistant 内容时必须失败，禁止用 `skip` 隐藏配置问题。默认 `npm test` 仅验证离线 fake Provider 和 HTTP mock 契约，不得被描述为真实 HKGAI 验收。
+
+已有脚本证据显示该端点返回 HTTP `200`，但在 `max_tokens=8` 时 assistant 内容为空；这只能证明传输和鉴权可达，不能作为内容契约通过。随后在 2026-11-16 通过 `secrets.json` 将密钥注入当前进程环境，使用 `max_tokens=128` 的 `npm run test:provider-live` 已返回非空 assistant 内容并通过。
 
 ## 5. 智能体角色与协作流程
 
@@ -265,7 +269,7 @@ Harness 需要记录从任务进入到最终输出的完整事件序列，并能
 
 ### 阶段 3：工具与隔离（已完成）
 
-已实现带输入/输出 schema 的工具目录和角色权限策略、私有工作区、产物交换区、宿主降级与 Docker 代码执行适配器，以及删除/提交/推送的精确上下文审批门控。已完成越权、目录穿越、超时、输出限制、审批、Docker 断网和 Docker 内 Git status/diff/commit 测试；`git_push` 因网络默认关闭保持拒绝；经用户授权的固定端点 `web_search` 增加了敏感查询拦截和响应大小限制。DeepSeek 与可配置 HKGAI HTTP Provider 已通过 mock 契约测试，密钥从环境变量读取。
+已实现带输入/输出 schema 的工具目录和角色权限策略、私有工作区、产物交换区、宿主降级与 Docker 代码执行适配器，以及删除/提交/推送的精确上下文审批门控。已完成越权、目录穿越、超时、输出限制、审批、Docker 断网和 Docker 内 Git status/diff/commit 测试；`git_push` 因网络默认关闭保持拒绝；经用户授权的固定端点 `web_search` 增加了敏感查询拦截和响应大小限制。DeepSeek 与 HKGAI HTTP Provider 已通过 mock 契约测试，密钥从环境变量读取；HKGAI 默认使用已验证的 `https://api1.hkgai.net/v1/chat/completions`，真实验收使用不可跳过的 `npm run test:provider-live`，并已完成一次真实调用验收。
 
 ### 阶段 4：记忆与演化
 
@@ -277,7 +281,7 @@ Harness 需要记录从任务进入到最终输出的完整事件序列，并能
 
 ### 阶段 6：Mid-Test 回归
 
-下一步依次运行三个场景的 Task 1 → Task 2，接入场景配置和可替换的模型执行器，修复上下文丢失、委派失败、工具越权和指标缺失问题。每个修复都要有对应的 Git 提交、测试证据和报告记录。
+下一步依次运行三个场景的 Task 1 → Task 2，接入场景配置和可替换的模型执行器，并在脚本将 HKGAI 密钥注入环境后执行不可跳过的真实 Provider 测试。修复上下文丢失、委派失败、工具越权和指标缺失问题。每个修复都要有对应的 Git 提交、测试证据和报告记录。
 
 ### 阶段 7：最终测试准备
 
@@ -308,7 +312,7 @@ Harness 需要记录从任务进入到最终输出的完整事件序列，并能
 
 - **Pi 版本差异**：在阶段 0 固定版本，所有版本相关调用集中在适配层。
 - **模型接口不一致**：先定义统一 Provider 接口，记录 DeepSeek/HKGAI 的能力差异，不引入被禁止的回退模型。
-- **API 密钥尚未发放**：先使用可替换的本地模拟 Provider 设计事件和测试；正式评估前必须切换到课程指定 API，并在报告中标明。
+- **Provider 凭据与网络环境**：HKGAI/DeepSeek 密钥只通过环境注入；离线测试使用 fake/mock，正式评估前必须运行 `npm run test:provider-live`，缺少凭据或真实调用失败时直接阻断验收并在报告中标明。
 - **沙箱在 Windows/本地环境上的可用性**：将容器、受限进程和目录权限作为可替换实现评估，不能把开发便利性描述成最终隔离保证。
 - **未知最终测试集**：禁止把逻辑硬编码到三个 Mid-Test 场景；场景只应通过配置提供角色、任务和验收标准。
 - **上下文过长和成本失控**：使用任务摘要、产物引用和记忆检索，限制群聊历史直接注入模型的长度。

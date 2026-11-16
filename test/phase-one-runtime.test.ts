@@ -70,7 +70,9 @@ test("provider factory keeps fake local and refuses missing live credentials", (
   const fake = createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "fake", model: "fake-model" }, {});
   assert.equal(fake.name, "fake");
   assert.throws(() => createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "deepseek", model: "deepseek-chat" }, {}), /DEEPSEEK_API_KEY/);
-  assert.throws(() => createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "hkgai", model: "hkgai-model" }, {}), /HKGAI_BASE_URL/);
+  assert.throws(() => createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "hkgai", model: "hkgai-model" }, {}), /HKGAI_API_KEY/);
+  const hkgai = createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "hkgai", model: "hkgai-model" }, { HKGAI_API_KEY: "test-key" });
+  assert.equal(hkgai.name, "hkgai");
 });
 
 test("phase two routes direct and group messages through a persisted bus", async () => {

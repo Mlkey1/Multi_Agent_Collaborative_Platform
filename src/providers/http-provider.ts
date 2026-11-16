@@ -91,7 +91,7 @@ export function createDeepSeekProvider(env: NodeJS.ProcessEnv = process.env, mod
 }
 
 export function createHkgaiProvider(env: NodeJS.ProcessEnv = process.env, model = env.MACS_MODEL ?? requireEnv(env, "HKGAI_MODEL")): HttpChatProvider {
-  return new HttpChatProvider({ provider: "hkgai", endpoint: requireEnv(env, "HKGAI_BASE_URL"), apiKey: requireEnv(env, "HKGAI_API_KEY"), defaultModel: model });
+  return new HttpChatProvider({ provider: "hkgai", endpoint: env.HKGAI_BASE_URL?.trim() || "https://api1.hkgai.net/v1/chat/completions", apiKey: requireEnv(env, "HKGAI_API_KEY"), defaultModel: model });
 }
 
 function requireEnv(env: NodeJS.ProcessEnv, key: string): string {
