@@ -39,6 +39,7 @@ interface ToolServiceOptions {
   approvals: HitlStateMachine;
   requestApproval: (input: { task_id?: string | null; requester_id: string; action: string; reason: string; context_hash?: string | null }) => Promise<ApprovalRecord>;
   eventLog: EventLog;
+  allowHtml?: boolean;
 }
 
 export class ToolService {
@@ -121,7 +122,8 @@ export class ToolService {
       case "file_write":
       case "file_update": {
         const path = this.string(input, "path");
-        if (![".md", ".txt"].includes(extname(path).toLowerCase())) throw new Error("document tools allow only .md/.txt; use code_write for source files");
+        const allowed = [".md", ".txt", ...(this.options.allowHtml ? [".html"] : [])];
+        if (!allowed.includes(extname(path).toLowerCase())) throw new Error("document tools allow only .md/.txt; use code_write for source files");
         if (request.toolName === "file_update") await this.options.workspaces.metadata(request.agentId, path);
         return this.options.workspaces.write(request.agentId, path, input.content as string);
       }

@@ -170,6 +170,7 @@ export class PhaseTwoRuntime {
       approvals: this.approvals,
       requestApproval: (input) => this.requestApproval(input),
       eventLog: this.eventLog,
+      allowHtml: options.allowHtml ?? false,
     });
   }
 

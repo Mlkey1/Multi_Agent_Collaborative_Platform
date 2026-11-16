@@ -20,5 +20,9 @@ Phase 0 froze the system boundary, internal contracts, provider policy, sandbox 
 - [Phase 5 Harness and reports](docs/PHASE_5_HARNESS.md)
 - [Phase 5 Harness and reports (Chinese)](docs/PHASE_5_HARNESS_zh.md)
 - [Course Mid-Test scenarios](Mid_Test/README.md)
+- [Phase 6 and 7 acceptance record](docs/PHASE_6_7_ACCEPTANCE.md)
+- [Final closed Test Set report template](docs/FINAL_TEST_REPORT_TEMPLATE.md)
 
 Pi is pinned to @earendil-works/pi-coding-agent@1.5.2 in package-lock.json. The CLI enters through `src/gateway/pi-gateway.ts`; runtime wiring is loaded by `src/config/runtime-config.ts`. No API key is stored in this repository.
+
+The regression entry points are `npm.cmd run cli -- mid-test Mid_Test` and `npm.cmd run cli -- final-test <dataset.json>`. The latter accepts a versioned, configuration-driven dataset; `freeze-config`, `baseline`, and `replay` preserve the final-test evidence boundary.

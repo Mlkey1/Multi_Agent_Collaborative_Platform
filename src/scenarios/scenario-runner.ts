@@ -1,0 +1,93 @@
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import type { LlmProvider } from "../providers/provider.js";
+import { PinnedPiAdapter } from "../pi_adapter/pi-adapter.js";
+import { PhaseOneRuntime } from "../runtime/phase-one-runtime.js";
+import { PhaseTwoRuntime } from "../collaboration/phase-two-runtime.js";
+import type { RoleDefinition, RunRecord } from "../domain/contracts.js";
+import { ContinuityStore, type ContinuityEntry } from "./continuity-store.js";
+import type { ScenarioDefinition, ScenarioTask } from "./scenario-loader.js";
+
+export interface ScenarioExecutionContext {
+  scenario: ScenarioDefinition;
+  task: ScenarioTask;
+  role: RoleDefinition;
+  run: RunRecord;
+  prior: ContinuityEntry[];
+}
+
+export interface ScenarioExecutionResult { content: string; filename?: string; }
+export interface ScenarioModelExecutor { execute(context: ScenarioExecutionContext): Promise<ScenarioExecutionResult>; }
+
+export class ProviderScenarioExecutor implements ScenarioModelExecutor {
+  public constructor(private readonly provider: LlmProvider, private readonly model: string) {}
+  public async execute(context: ScenarioExecutionContext): Promise<ScenarioExecutionResult> {
+    const prior = context.prior.map((item) => `Previous ${item.task_id}: ${item.content}`).join("\n\n");
+    const response = await this.provider.complete({
+      model: this.model,
+      max_tokens: 512,
+      messages: [
+        { role: "system", content: context.role.prompt },
+        { role: "user", content: `${context.task.prompt}\n\n${prior}`.trim() },
+      ],
+    });
+    return { content: response.content, filename: /html\s+slide/i.test(context.task.title) ? "semiconductor-analysis.html" : `${context.task.id}.md` };
+  }
+}
+
+export interface ScenarioRunResult {
+  scenario_id: string;
+  team_id: string;
+  task_runs: Array<{ task_id: string; run_id: string; report_path: string; artifact_filename: string }>;
+}
+
+export class MidTestRunner {
+  public constructor(private readonly rootDir: string, private readonly provider: LlmProvider, private readonly model: string, private readonly executor: ScenarioModelExecutor = new ProviderScenarioExecutor(provider, model)) {}
+
+  public async runScenario(scenario: ScenarioDefinition, teamId = `mid-test-${scenario.id}`): Promise<ScenarioRunResult> {
+    const continuity = new ContinuityStore(this.rootDir, teamId);
+    const runtime = new PhaseOneRuntime(this.rootDir, new PinnedPiAdapter(join(this.rootDir, "runs", "pi")));
+    const taskRuns: ScenarioRunResult["task_runs"] = [];
+    let previousRun: RunRecord | null = null;
+    for (const task of scenario.tasks) {
+      const run = await runtime.createRun({ team_id: teamId, scenario_id: `${scenario.id}/${task.id}`, objective: task.prompt, roles: scenario.roles });
+      const collaboration = await PhaseTwoRuntime.open(this.rootDir, run.run_id);
+      const coordinator = scenario.roles.find((role) => role.capabilities.includes("delegation"))?.agent_id ?? scenario.roles[0].agent_id;
+      const owner = scenario.roles.find((role) => role.agent_id !== coordinator && role.capabilities.includes("file"))?.agent_id ?? scenario.roles[0].agent_id;
+      const graphTask = await collaboration.delegate({ requester_id: coordinator, owner_id: owner, title: task.title, description: task.prompt, required_capabilities: ["file"], max_retries: 1 });
+      await collaboration.sendMessage({ message_type: "group_message", sender_id: coordinator, group_id: teamId, task_id: graphTask.task_id, content: task.prompt, metadata: { scenario_id: scenario.id, task_id: task.id } });
+      const prior = await continuity.list();
+      let output: ScenarioExecutionResult = { content: "" };
+      await collaboration.runReady(async (readyTask) => {
+        output = await this.executor.execute({ scenario, task, role: scenario.roles.find((role) => role.agent_id === readyTask.owner_id) ?? scenario.roles[0], run, prior });
+        await collaboration.sendMessage({ message_type: "direct_message", sender_id: readyTask.owner_id ?? coordinator, recipient_id: coordinator, task_id: readyTask.task_id, content: output.content, metadata: { model: this.model } });
+        return {};
+      }, coordinator);
+      const filename = output.filename ?? `${task.id}.md`;
+      const extension = filename.toLowerCase().endsWith(".html") ? "html" : "md";
+      const artifactContent = extension === "html"
+        ? `<article class="slide"><pre>${output.content.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre></article>`
+        : output.content;
+      const tools = collaboration.openTools({ allowHtml: extension === "html" });
+      const write = await tools.call({ agentId: owner, toolName: "file_write", input: { path: `output/${filename}`, content: artifactContent }, taskId: graphTask.task_id });
+      if (write.status !== "ok") throw new Error(`scenario artifact write failed: ${write.error ?? write.status}`);
+      const published = await tools.call({ agentId: owner, toolName: "artifact_publish", input: { path: `output/${filename}`, shared_with: [coordinator] }, taskId: graphTask.task_id });
+      if (published.status !== "ok") throw new Error(`scenario artifact publish failed: ${published.error ?? published.status}`);
+      await collaboration.completeRun("scenario-runner", `accepted ${task.id} output`);
+      const report = await collaboration.generateReport();
+      const artifactHash = createHash("sha256").update(output.content).digest("hex");
+      await continuity.add({ scenario_id: scenario.id, task_id: task.id, title: task.title, prompt: task.prompt, content: output.content, artifact_filename: filename, artifact_sha256: artifactHash, run_id: run.run_id, created_at: new Date().toISOString() });
+      taskRuns.push({ task_id: task.id, run_id: run.run_id, report_path: join(this.rootDir, "runs", run.run_id, "report.md"), artifact_filename: filename });
+      previousRun = run;
+      await runtime.close(run);
+    }
+    if (!previousRun) throw new Error(`scenario has no tasks: ${scenario.id}`);
+    return { scenario_id: scenario.id, team_id: teamId, task_runs: taskRuns };
+  }
+
+  public async runSet(scenarios: ScenarioDefinition[]): Promise<ScenarioRunResult[]> {
+    const results: ScenarioRunResult[] = [];
+    for (const scenario of scenarios) results.push(await this.runScenario(scenario));
+    return results;
+  }
+}
