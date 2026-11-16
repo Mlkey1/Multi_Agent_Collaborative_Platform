@@ -15,7 +15,7 @@ Status: **implemented and security-tested**. This phase adds role-scoped tools, 
 
 ## Security validation
 
-The portable suite runs eleven tests (plus three skipped Docker-only tests), including:
+The portable suite runs fifteen tests (plus three skipped Docker-only tests), including:
 
 - role capability denial for unauthorized code execution;
 - path traversal rejection;
@@ -24,7 +24,7 @@ The portable suite runs eleven tests (plus three skipped Docker-only tests), inc
 - destructive file deletion paused until human approval;
 - all phase-one and phase-two persistence and collaboration checks.
 
-With Docker enabled, `MACS_DOCKER_TEST=1 npm test` passes fourteen tests, including:
+With Docker enabled, `MACS_DOCKER_TEST=1 npm test` passes eighteen tests, including:
 
 - non-root UID, read-only root, cgroup quotas, private bind mount, network denial, and API-key absence;
 - descendant cleanup after timeout and Unicode output byte limits;

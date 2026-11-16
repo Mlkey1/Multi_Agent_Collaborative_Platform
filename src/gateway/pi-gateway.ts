@@ -3,12 +3,16 @@ import type { CreateRunInput, RoleDefinition, RunRecord } from "../domain/contra
 import { PhaseOneRuntime } from "../runtime/phase-one-runtime.js";
 import { loadRuntimeConfig, DEFAULT_ROLES, type RuntimeConfig } from "../config/runtime-config.js";
 import { PhaseTwoRuntime } from "../collaboration/phase-two-runtime.js";
+import type { LlmProvider } from "../providers/provider.js";
+import type { LlmRequest, LlmResponse } from "../providers/provider.js";
+import { createConfiguredProvider } from "../providers/provider-factory.js";
 
 /** Project-owned gateway boundary for CLI and future UI transports. */
 export class PiGateway {
   public constructor(
     private readonly runtime: PhaseOneRuntime,
     private readonly roles: RoleDefinition[] = DEFAULT_ROLES,
+    public readonly provider?: LlmProvider,
   ) {}
 
   public async run(teamId: string, scenarioId: string, objective: string): Promise<RunRecord> {
@@ -37,6 +41,11 @@ export class PiGateway {
     return PhaseTwoRuntime.open(this.runtimeRoot, runId);
   }
 
+  public complete(request: LlmRequest): Promise<LlmResponse> {
+    if (!this.provider) throw new Error("no LLM provider is configured for this Gateway");
+    return this.provider.complete(request);
+  }
+
   private get runtimeRoot(): string {
     return this.runtime.rootDirectory;
   }
@@ -44,5 +53,5 @@ export class PiGateway {
 
 export function createDefaultGateway(config: RuntimeConfig = loadRuntimeConfig()): PiGateway {
   const runtime = new PhaseOneRuntime(config.rootDir, new PinnedPiAdapter(config.piRoot));
-  return new PiGateway(runtime);
+  return new PiGateway(runtime, DEFAULT_ROLES, createConfiguredProvider(config));
 }

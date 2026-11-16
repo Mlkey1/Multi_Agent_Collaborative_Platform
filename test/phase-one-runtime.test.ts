@@ -9,6 +9,7 @@ import { PhaseOneRuntime } from "../src/runtime/phase-one-runtime.js";
 import { createDefaultGateway } from "../src/gateway/pi-gateway.js";
 import { loadRuntimeConfig } from "../src/config/runtime-config.js";
 import { PhaseTwoRuntime } from "../src/collaboration/phase-two-runtime.js";
+import { createConfiguredProvider } from "../src/providers/provider-factory.js";
 
 const roles = [
   { agent_id: "lead", role: "Technical Lead", prompt: "Lead.", capabilities: ["planning"] },
@@ -59,8 +60,17 @@ test("gateway owns the CLI boundary and uses configured roots", async () => {
   const record = await gateway.run("team-gateway", "scenario-1", "gateway smoke test");
   assert.equal(record.team_id, "team-gateway");
   assert.equal((await gateway.status(record.run_id)).event_count, 5);
+  const completion = await gateway.complete({ model: "fake-model", messages: [{ role: "user", content: "provider wiring" }] });
+  assert.equal(completion.provider, "fake");
   assert.equal((await gateway.openCollaboration(record.run_id)).status().run_id, record.run_id);
   await gateway.close(record);
+});
+
+test("provider factory keeps fake local and refuses missing live credentials", () => {
+  const fake = createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "fake", model: "fake-model" }, {});
+  assert.equal(fake.name, "fake");
+  assert.throws(() => createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "deepseek", model: "deepseek-chat" }, {}), /DEEPSEEK_API_KEY/);
+  assert.throws(() => createConfiguredProvider({ rootDir: "C:\\workspace", piRoot: "C:\\workspace\\pi", provider: "hkgai", model: "hkgai-model" }, {}), /HKGAI_BASE_URL/);
 });
 
 test("phase two routes direct and group messages through a persisted bus", async () => {
