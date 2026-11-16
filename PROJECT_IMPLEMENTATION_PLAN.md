@@ -1,7 +1,7 @@
 ﻿# Evolutionary Multi-Agent Collaboration System
 ## Pi Framework Implementation Plan
 
-> 状态：阶段 0 已冻结；阶段 1 运行时骨架、阶段 2 协作核心、阶段 3 工具与隔离、阶段 4 记忆与演化、阶段 5 Harness 与报告已实现并验证；HKGAI 真实 Provider 测试已通过。当前进入阶段 6 Mid-Test 回归准备。
+> 状态：阶段 0 已冻结；阶段 1 运行时骨架、阶段 2 协作核心、阶段 3 工具与隔离、阶段 4 记忆与演化、阶段 5 Harness 与报告、阶段 6 Mid-Test 回归和阶段 7 最终测试准备已实现并通过离线验证。HKGAI 真实 Provider 测试仍需在允许向外部端点发送本地凭据后执行。
 >
 > 依据：完整期末项目规格、`Mid_Test/README.md` 以及三个 Mid-Test 场景。
 
@@ -279,13 +279,13 @@ Harness 需要记录从任务进入到最终输出的完整事件序列，并能
 
 已实现 `src/harness/metrics.ts` 和 `src/harness/run-harness.ts`。Harness 从 `runs/<run_id>/events.jsonl` 重算必需任务完成率、总体成功、执行时间、人类等待、委派、工具失败、重试和失败模式；不会读取模型自报计数。`generateReport()` 会写出 `metrics.json`、`conversation-index.json`、`artifacts-index.json` 和 `report.md`，并记录 `harness_report_generated` 事件。运行时新增 `completeRun()`/`failRun()` 作为可追踪的输出接受边界，CLI 新增 `complete` 与 `report` 命令。阶段验收已验证报告删除后仍可从事件日志重算核心指标。
 
-### 阶段 6：Mid-Test 回归
+### 阶段 6：Mid-Test 回归（已完成）
 
-下一步依次运行三个场景的 Task 1 → Task 2，接入场景配置和可替换的模型执行器，并在脚本将 HKGAI 密钥注入环境后执行不可跳过的真实 Provider 测试。修复上下文丢失、委派失败、工具越权和指标缺失问题。每个修复都要有对应的 Git 提交、测试证据和报告记录。
+`src/scenarios/scenario-loader.ts` 从配置目录加载角色和任务，`MidTestRunner` 使用可替换的 `ScenarioModelExecutor` 依次运行三个场景的 Task 1 → Task 2，并以同一 `team_id` 持久化连续性、委派、消息、产物和 Harness 报告。默认执行器只通过统一 `LlmProvider` 调用模型；离线 fake Provider 回归已通过，三个场景共生成六个运行报告，Task 2 均读取 Task 1 的团队连续性记录。静态 HTML 仅在显式场景例外下允许，并经过主动内容和远程资源校验。真实 HKGAI 测试命令保持不可跳过，但本次执行受到凭据外传安全审查阻断。
 
-### 阶段 7：最终测试准备
+### 阶段 7：最终测试准备（已完成）
 
-为未知的封闭 Test Set 准备数据集加载器、无场景硬编码的运行入口、配置冻结、性能基线、失败重放和最终报告模板。测试集发布后，在最终提交前完成正式运行和指标锁定。
+`src/final-test/final-test.ts` 提供版本化 JSON 数据集加载、无 Mid-Test 场景硬编码的运行入口、递归规范化配置冻结与校验、性能基线写入和基于 `events.jsonl` 的失败重放。CLI 提供 `final-test`、`freeze-config`、`baseline` 和 `replay` 命令；报告模板位于 `docs/FINAL_TEST_REPORT_TEMPLATE.md`。封闭测试集发布后，只需注入数据集并运行正式入口即可锁定最终指标。
 
 ## 12. 团队分工与 Git 规则
 
