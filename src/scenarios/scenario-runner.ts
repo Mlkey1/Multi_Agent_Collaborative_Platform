@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import type { LlmProvider } from "../providers/provider.js";
+import type { MemoryMatch } from "../memory/memory-store.js";
+import { formatTaskMemories, MEMORY_REFERENCE_INSTRUCTION, TASK_MEMORY_LIMIT } from "../memory/task-memory-context.js";
 import { PinnedPiAdapter } from "../pi_adapter/pi-adapter.js";
 import { PhaseOneRuntime } from "../runtime/phase-one-runtime.js";
 import { PhaseTwoRuntime } from "../collaboration/phase-two-runtime.js";
@@ -14,6 +16,8 @@ export interface ScenarioExecutionContext {
   role: RoleDefinition;
   run: RunRecord;
   prior: ContinuityEntry[];
+  /** Reviewed experiences scoped to the current team and executing agent. */
+  memories?: MemoryMatch[];
 }
 
 export interface ScenarioExecutionResult { content: string; filename?: string; }
@@ -23,12 +27,14 @@ export class ProviderScenarioExecutor implements ScenarioModelExecutor {
   public constructor(private readonly provider: LlmProvider, private readonly model: string) {}
   public async execute(context: ScenarioExecutionContext): Promise<ScenarioExecutionResult> {
     const prior = context.prior.map((item) => `Previous ${item.task_id}: ${item.content}`).join("\n\n");
+    const memoryReference = formatTaskMemories(context.memories ?? []);
+    const userContent = [context.task.prompt, prior, memoryReference].filter(Boolean).join("\n\n").trim();
     const response = await this.provider.complete({
       model: this.model,
       max_tokens: 512,
       messages: [
-        { role: "system", content: context.role.prompt },
-        { role: "user", content: `${context.task.prompt}\n\n${prior}`.trim() },
+        { role: "system", content: memoryReference ? context.role.prompt + "\n\n" + MEMORY_REFERENCE_INSTRUCTION : context.role.prompt },
+        { role: "user", content: userContent },
       ],
     });
     return { content: response.content, filename: /html\s+slide/i.test(context.task.title) ? "semiconductor-analysis.html" : `${context.task.id}.md` };
@@ -59,7 +65,13 @@ export class MidTestRunner {
       const prior = await continuity.list();
       let output: ScenarioExecutionResult = { content: "" };
       await collaboration.runReady(async (readyTask) => {
-        output = await this.executor.execute({ scenario, task, role: scenario.roles.find((role) => role.agent_id === readyTask.owner_id) ?? scenario.roles[0], run, prior });
+        const role = scenario.roles.find((role) => role.agent_id === readyTask.owner_id) ?? scenario.roles[0];
+        const memories = await collaboration.retrieveMemory(role.agent_id, {
+          task_type: scenario.id,
+          text: [readyTask.title, readyTask.description].join("\n"),
+          limit: TASK_MEMORY_LIMIT,
+        });
+        output = await this.executor.execute({ scenario, task, role, run, prior, memories });
         await collaboration.sendMessage({ message_type: "direct_message", sender_id: readyTask.owner_id ?? coordinator, recipient_id: coordinator, task_id: readyTask.task_id, content: output.content, metadata: { model: this.model } });
         return {};
       }, coordinator);
