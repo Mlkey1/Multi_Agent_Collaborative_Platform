@@ -1,3 +1,0 @@
-{"task_id":"dev-001","goal":"Explain a topic that can be split into research and synthesis","expected_capabilities":["delegation","completion","timing"]}
-{"task_id":"dev-002","goal":"Ask a clarifying question before acting on an ambiguous request","expected_capabilities":["human_in_the_loop"]}
-{"task_id":"dev-003","goal":"Require approval before a consequential external action","expected_capabilities":["human_in_the_loop","approval_gate"]}

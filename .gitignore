@@ -1,11 +1,29 @@
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.env
-data/
-.pytest_cache/
-.coverage
+# Node / TypeScript
+node_modules/
 dist/
-build/
-*.egg-info/
+coverage/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime state and private agent data
+/memory/
+workspaces/
+runs/
+logs/
+artifacts/
+*.jsonl
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local caches
+.npm/
+.cache/
+.local/
+env.local.sh
