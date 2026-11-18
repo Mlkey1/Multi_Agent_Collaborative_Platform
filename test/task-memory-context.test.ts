@@ -10,6 +10,7 @@ import type { LlmProvider, LlmRequest, LlmResponse } from "../src/providers/prov
 import type { ScenarioDefinition } from "../src/scenarios/scenario-loader.js";
 import { MidTestRunner, type ScenarioExecutionContext } from "../src/scenarios/scenario-runner.js";
 
+// These tests isolate pre-task retrieval; post-task learning is covered separately.
 class CapturingProvider implements LlmProvider {
   public readonly name = "fake" as const;
   public readonly requests: LlmRequest[] = [];
@@ -80,7 +81,7 @@ test("task runner injects only relevant approved experience for the executing ag
     result: "bloomed", failure_reason: null, human_feedback: null, applicable_when: "orchids", tool_calls: [],
   });
   const provider = new CapturingProvider();
-  const result = await new MidTestRunner(root, provider, "fake-model").runScenario(scenario(), "memory-team");
+  const result = await new MidTestRunner(root, provider, "fake-model", undefined, null).runScenario(scenario(), "memory-team");
   assert.equal(provider.requests.length, 2);
   const request = provider.requests[0];
   const user = request.messages.find((message) => message.role === "user")!.content;
@@ -109,7 +110,7 @@ test("task runner injects only relevant approved experience for the executing ag
 test("a fresh team runs without memory files and preserves the original first model prompt", async (t) => {
   const root = await rootFor(t);
   const provider = new CapturingProvider();
-  const result = await new MidTestRunner(root, provider, "fake-model").runScenario(scenario(), "fresh-team");
+  const result = await new MidTestRunner(root, provider, "fake-model", undefined, null).runScenario(scenario(), "fresh-team");
   assert.equal(result.task_runs.length, 2);
   assert.deepEqual(provider.requests[0].messages, [
     { role: "system", content: "Build carefully." },
@@ -137,7 +138,7 @@ test("task runner passes at most three retrieved experiences to custom executors
       return { content: "Custom executor artifact." };
     },
   };
-  const result = await new MidTestRunner(root, provider, "fake-model", executor).runScenario(scenario(), "limited-team");
+  const result = await new MidTestRunner(root, provider, "fake-model", executor, null).runScenario(scenario(), "limited-team");
   assert.equal(provider.requests.length, 0);
   assert.equal(contexts[0].memories!.length, 3);
   assert.ok(contexts[0].memories!.every((match) => approvedIds.includes(match.experience.experience_id)));
@@ -151,7 +152,7 @@ test("model input retains the ranked selection of at most three experiences", as
   const root = await rootFor(t);
   for (let index = 0; index < 5; index++) await seed(root, "prompt-team", "builder", "RANKED_" + index);
   const provider = new CapturingProvider();
-  const result = await new MidTestRunner(root, provider, "fake-model").runScenario(scenario(), "prompt-team");
+  const result = await new MidTestRunner(root, provider, "fake-model", undefined, null).runScenario(scenario(), "prompt-team");
   const input = provider.requests[0].messages[1].content;
   const events = await new EventLog(join(root, "runs")).read(result.task_runs[0].run_id);
   const ids = events.find((event) => event.event_type === "memory_retrieved")!.payload.experience_ids as string[];
