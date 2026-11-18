@@ -45,6 +45,8 @@ export type EventType =
   | "memory_retrieved"
   | "memory_update_proposed"
   | "memory_update_reviewed"
+  | "memory_learning_failed"
+  | "memory_model_reviewed"
   | "harness_report_generated"
   | "run_output_accepted"
   | "agent_session_created"

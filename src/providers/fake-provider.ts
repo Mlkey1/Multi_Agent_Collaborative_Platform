@@ -6,7 +6,23 @@ export class DeterministicFakeProvider implements LlmProvider {
 
   public async complete(request: LlmRequest): Promise<LlmResponse> {
     const last = [...request.messages].reverse().find((message) => message.role === "user")?.content ?? "";
-    const content = `FAKE_PROVIDER_RESPONSE: ${last.trim()}`;
+    const system = request.messages.find((message) => message.role === "system")?.content ?? "";
+    let content = "FAKE_PROVIDER_RESPONSE: " + last.trim();
+    // Mock the two structured memory contracts, without claiming real model review.
+    if (system.includes("[MEMORY_DISTILL_V1]")) {
+      const evidence = JSON.parse(last) as { outcome: string; task_summary: string; source_event_id: string };
+      content = JSON.stringify({
+        strategy: evidence.outcome === "failed"
+          ? "Inspect the recorded failure before retrying; do not assume an artifact was completed."
+          : "Check recorded tool results and preserve evidence; a completed subtask still needs task-quality validation.",
+        applicable_when: evidence.task_summary.slice(0, 400),
+        confidence: 0.5,
+        evidence_event_ids: [evidence.source_event_id],
+      });
+    } else if (system.includes("[MEMORY_REVIEW_V1]")) {
+      const input = JSON.parse(last) as { evidence: { source_event_id: string } };
+      content = JSON.stringify({ decision: "approved", reason: "Mock review of the supplied audit evidence.", evidence_event_ids: [input.evidence.source_event_id] });
+    }
     return {
       provider: "fake",
       model: request.model,
