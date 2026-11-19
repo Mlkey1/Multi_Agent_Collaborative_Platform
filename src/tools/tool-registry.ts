@@ -54,7 +54,11 @@ const INPUT_SCHEMAS: Record<ToolName, InputSchema> = {
   git_init: objectSchema({}), git_add: objectSchema({ paths:{type:"array",items:{type:"string"}} }),
   git_status: objectSchema({}), git_diff: objectSchema({}),
   git_commit: objectSchema({ message: pathField }),
-  git_push: objectSchema({ remote: pathField, branch: pathField }),
+  git_push: objectSchema({
+    remote: { ...pathField, description: "远程名，例如 origin。" },
+    branch: { ...pathField, description: "远程分支名。当前提交会推到这个分支；仓库里还没有该分支时会新建，例如 ui-push-test。" },
+    repository: { type: "string", maxLength: 300, description: "https://github.com/所有者/仓库.git。不要在地址中写令牌，令牌由服务环境提供。" },
+  }, ["remote", "branch", "repository"]),
   artifact_publish: objectSchema({ path: pathField, shared_with: { type: "array", items: { type: "string" } } }, ["path"]),
   artifact_read: objectSchema({ artifact_id: pathField }),
   human_ask: objectSchema({ question: stringField }),
