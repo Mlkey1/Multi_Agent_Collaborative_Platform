@@ -16,7 +16,7 @@
 
 ## 环境变量方式
 
-复制项目根目录的 `env.example.sh` 为 `env.local.sh`，填写自己的信息。如果已经存在可用文件，不要覆盖。
+在项目根目录编辑 `env.local.sh`，填入自己的信息。此文件已被 Git 忽略。
 
 ```bash
 source ./env.local.sh

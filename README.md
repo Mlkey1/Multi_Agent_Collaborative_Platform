@@ -122,13 +122,7 @@ API Key 不会回传给页面或存入浏览器 localStorage。语言及侧栏�
 
 ### 方式二：使用 source 配置文件
 
-项目提供不含真实密钥的模板：
-
-```bash
-cp env.example.sh env.local.sh
-```
-
-如果已有可用的 `env.local.sh`，直接编辑原文件即可，**不要用模板覆盖已有配置**。
+直接编辑项目根目录的 `env.local.sh`，填入自己的密钥。此文件已被 `.gitignore` 忽略。
 
 HKUST 示例（将占位符替换为实际值）：
 
@@ -280,8 +274,7 @@ docker build -t macs-sandbox:phase3 -f sandbox/Dockerfile .
 │   └── cli.ts              终端运行管理入口
 ├── sandbox/Dockerfile      可选代码执行镜像
 ├── docs/                   功能说明及早期设计资料
-├── env.example.sh          不含密钥的 source 模板
-├── env.local.sh            用户本机配置（不提交）
+├── env.local.sh    本机配置（不提交）
 ├── package.json
 ├── package-lock.json
 └── .local/                 默认运行数据（不提交）

@@ -9,6 +9,10 @@ export interface CodeExecutionRequest {
   cwd?: string;
   timeoutMs: number;
   maxOutputBytes: number;
+  /** Only git push sets this. Other commands stay offline. */
+  network?: boolean;
+  /** Process environment for this command only. Never taken from the model. */
+  env?: Record<string, string>;
 }
 
 export interface CodeExecutionResult {
@@ -32,6 +36,7 @@ export class HostProcessSandbox implements CodeExecutionSandbox {
     if (!request.command.trim()) throw new Error("code command must not be empty");
     if (!Number.isSafeInteger(request.timeoutMs) || request.timeoutMs < 1 || request.timeoutMs > 120_000) throw new Error("timeout must be between 1ms and 120000ms");
     if (!Number.isSafeInteger(request.maxOutputBytes) || request.maxOutputBytes < 1 || request.maxOutputBytes > 1_048_576) throw new Error("output limit must be between 1 and 1048576 bytes");
+    if (request.network) throw new Error("networked execution requires the Docker sandbox");
     const cwd = await this.workspaces.resolve(request.agentId, request.cwd ?? "work");
     const started = Date.now();
     return new Promise((resolve) => {

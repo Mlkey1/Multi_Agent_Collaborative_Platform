@@ -35,7 +35,7 @@ export class AgentTools {
     this.attemptSince=reset?.occurred_at || task.created_at;this.attemptId=reset?.event_id || task.task_id;this.hasRetry=Boolean(reset);
     const effectiveRoles=c.status().roles.map(r=>withTools(r,enabled));
     const allowed = new ToolRegistry(effectiveRoles).listFor(role.agent_id).filter(d=>SELECTABLE_TOOLS.includes(d.name) && enabled.includes(d.name));
-    const definitions = allowed.map(d=>({type:'function',function:{name:d.name,description:`实际执行 ${d.name}。路径相对于当前 Agent 的私有工作区。文档 .md/.txt 用 file_write，源代码/HTML 用 code_write。代码写到 work/ 下，cwd=work，使用 python3 或 node。默认沙箱禁网，提供 Python 标准库、Flask、Node 和 Git；没有 python 别名、pip、pytest，不能在线安装依赖。command 只填可执行程序名，参数分别放 args；例如 command=python3,args=["--version"]，不要把整条 shell 命令放 command。遇到缺少依赖应改用现有能力或请人类提供镜像，不要反复安装。${d.requiresApproval?'需要人类批准后才能执行。':''}`,parameters:d.inputSchema}}));
+    const definitions = allowed.map(d=>({type:'function',function:{name:d.name,description:`实际执行 ${d.name}。路径相对于当前 Agent 的私有工作区。文档 .md/.txt 用 file_write，源代码/HTML 用 code_write。代码写到 work/ 下，cwd=work，使用 python3 或 node。默认沙箱禁网，提供 Python 标准库、Flask、Node 和 Git；没有 python 别名、pip、pytest，不能在线安装依赖。command 只填可执行程序名，参数分别放 args；例如 command=python3,args=["--version"]，不要把整条 shell 命令放 command。遇到缺少依赖应改用现有能力或请人类提供镜像，不要反复安装。${d.requiresApproval?'需要人类批准后才能执行。':''}${d.name==='git_push'?' repository 填 https://github.com/所有者/仓库.git，不要写令牌。':''}`,parameters:d.inputSchema}}));
     const saved = await this.pending(c,task.task_id);
     if (saved?.executing) throw new ExecutionError('上次工具执行中断，结果不确定；请检查工作区，不会自动重复该操作。');
     if (saved && saved.next < saved.calls.length) {
