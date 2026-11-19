@@ -1,39 +1,76 @@
 import type { PhaseTwoRuntime } from '../collaboration/phase-two-runtime.js';
-import type { TaskRecord } from '../domain/contracts.js';
+import type { RoleDefinition, TaskRecord } from '../domain/contracts.js';
+import type { LlmRequest, LlmResponse } from '../providers/provider.js';
+import { ModelTaskExperienceLearner, proposalFingerprint, type MemoryLearningResult } from '../memory/task-experience-learner.js';
+import { formatTaskMemories, TASK_MEMORY_LIMIT } from '../memory/task-memory-context.js';
 
-/** Learn verified execution outcomes, never promote raw model assertions as facts. */
-export async function learnTask(c:PhaseTwoRuntime, task:TaskRecord, failure?:string, approve=false) {
-  const events = await c.eventLog.read(c.status().run_id);
-  const source = events.filter(e=>e.task_id===task.task_id && e.event_type==='task_state_changed' && ['completed','failed','cancelled'].includes(String(e.payload.to))).at(-1);
-  if (!source || !task.owner_id) return;
-  const store = c.memoryFor(task.owner_id);
-  const existing=(await store.listProposals()).find(p=>p.experience.source_event_id===source.event_id);
-  if(existing){if(approve&&existing.state==='pending')await c.reviewMemoryUpdate(task.owner_id,existing.update_id,'approved','execution-reviewer','从已完成运行补齐执行经验审核。');return;}
-  const toolNames = [...new Set(events.filter(e=>e.task_id===task.task_id && e.event_type==='tool_result' && e.payload.status==='ok').map(e=>String(e.payload.tool_name)))];
-  const failedTools = [...new Set(events.filter(e=>e.task_id===task.task_id && e.event_type==='tool_result' && ['failed','denied'].includes(String(e.payload.status))).map(e=>String(e.payload.tool_name)))];
-  const observedFailure = failure || (failedTools.length ? `实际失败的工具：${failedTools.join(', ')}` : undefined);
-  const feedback = (await c.messages.read()).filter(m=>m.sender_id==='human').slice(-2).map(m=>m.content).join('\n').slice(0,2000);
-  const proposal = await c.proposeMemoryUpdate(task.owner_id,{
-    task_type:task.title, input_summary:c.status().objective.slice(0,1000),
-    strategy:observedFailure ? `避免将失败当作完成：${observedFailure}` : `先读取人类要求与已审核经验；${toolNames.length ? `本次成功工具：${toolNames.join(', ')}` : '本次仅生成文本，不能声称已完成外部执行。'}`,
-    tool_calls:toolNames, result:failure ? '阶段执行失败，需要修正后重试。' : '阶段已生成输出；该记录仅证明执行过程，不证明所有内容正确。',
-    failure_reason:observedFailure || null, human_feedback:feedback || null, applicable_when:`类似阶段 ${task.title}；${c.status().objective.slice(0,500)}`, confidence:observedFailure ? .8 : .5, source_event_id:source.event_id,
-  });
-  if (observedFailure || approve) await c.reviewMemoryUpdate(task.owner_id,proposal.update_id,'approved','execution-reviewer','仅审核本地事件可证明的执行经验；不采信模型自报事实。');
+export interface LearningConnection {
+  complete: (request: LlmRequest) => Promise<LlmResponse>;
+  model: string;
 }
-export async function reviewRunLearning(c:PhaseTwoRuntime, accepted:boolean) {
+
+// Direct chats and the reviewer stage may have no other review-capable member.
+// This separate review context has no tools or access to other agents' private memory.
+const memoryReviewer: RoleDefinition = {
+  agent_id: 'memory-reviewer', role: 'Memory reviewer', capabilities: ['review'],
+  prompt: 'Independently check a different agent\'s lesson against the supplied execution evidence.',
+};
+
+export async function taskMemoryContext(c: PhaseTwoRuntime, agentId: string): Promise<string> {
+  const matches = await c.retrieveMemory(agentId, { text: c.status().objective, limit: TASK_MEMORY_LIMIT });
+  return formatTaskMemories(matches);
+}
+
+async function humanDecision(c: PhaseTwoRuntime, accepted: boolean): Promise<boolean> {
+  if (c.status().state !== (accepted ? 'completed' : 'failed')) return false;
+  return (await c.approvals.list()).some(approval => approval.action === 'accept_output' &&
+    approval.state === (accepted ? 'approved' : 'rejected') && approval.resolved_by === 'human');
+}
+
+/** Replace template-based learning with the original branch's distillation and review. */
+export async function learnTask(c: PhaseTwoRuntime, task: TaskRecord, connection: LearningConnection): Promise<MemoryLearningResult> {
+  if (!task.owner_id) return { status: 'skipped', reason: 'Task has no owner.' };
+  const current = await c.tasks.get(task.task_id);
+  const teamSuccess = c.status().scenario_id !== 'web-direct' && current.state === 'completed';
+  const deferApproval = teamSuccess && !await humanDecision(c, true);
+  return new ModelTaskExperienceLearner({ complete: connection.complete }, connection.model).learn(c, {
+    agentId: task.owner_id, taskId: task.task_id, taskType: task.title,
+  }, { deferApproval, reviewer: memoryReviewer });
+}
+
+/** Human acceptance may persist only proposals already approved by model review. */
+export async function reviewRunLearning(c: PhaseTwoRuntime, accepted: boolean): Promise<number> {
+  if (!await humanDecision(c, accepted)) return 0;
+  const events = await c.eventLog.read(c.status().run_id);
+  let saved = 0;
   for (const role of c.status().roles) {
     const proposals = await c.memoryFor(role.agent_id).listProposals();
-    for (const p of proposals.filter(p=>p.run_id===c.status().run_id && p.state==='pending')) {
-      await c.reviewMemoryUpdate(role.agent_id,p.update_id,accepted?'approved':'rejected','human',accepted?'人类接受本次交付物，保留执行经验。':'人类拒绝交付，成功经验不进入长期记忆。');
+    for (const proposal of proposals.filter(p => p.run_id === c.status().run_id && p.state === 'pending')) {
+      const modelApproved = events.some(event => event.event_type === 'memory_model_reviewed' &&
+        event.run_id === c.status().run_id && event.team_id === c.status().team_id && event.actor_id !== role.agent_id &&
+        event.payload.agent_id === role.agent_id && event.payload.update_id === proposal.update_id &&
+        event.payload.decision === 'approved' && event.payload.proposal_sha256 === proposalFingerprint(proposal));
+      if (accepted && !modelApproved) continue;
+      await c.reviewMemoryUpdate(role.agent_id, proposal.update_id, accepted ? 'approved' : 'rejected', 'human',
+        accepted ? '人类接受最终交付物；经验已通过独立模型审核。' : '人类拒绝交付；本次待审成功经验不进入长期记忆。');
+      if (accepted) saved++;
     }
   }
+  return saved;
 }
 
-export async function learnRejection(c:PhaseTwoRuntime) {
-  const source=(await c.eventLog.read(c.status().run_id)).filter(e=>e.event_type==='run_failed').at(-1);if(!source)return;
-  for(const role of c.status().roles) {
-    if((await c.memoryFor(role.agent_id).listProposals()).some(p=>p.experience.source_event_id===source.event_id))continue;
-    await c.recordExperience(role.agent_id,{task_type:'人类验收失败',input_summary:c.status().objective.slice(0,1000),strategy:'输出必须满足人类验收要求；未被接受的交付物不能记作成功，需要先收集修改意见。',result:'人类拒绝本次最终交付。',failure_reason:'用户拒绝最终输出',human_feedback:'拒绝最终验收',applicable_when:'类似任务：'+c.status().objective.slice(0,500),confidence:.8,source_event_id:source.event_id},'execution-reviewer','仅记录人类拒绝这一可验证事实。');
+/** A final rejection is evidence, not a reason to auto-approve templated memories. */
+export async function learnRejection(c: PhaseTwoRuntime, connection: LearningConnection): Promise<void> {
+  if (!await humanDecision(c, false)) return;
+  const source = (await c.eventLog.read(c.status().run_id)).filter(event =>
+    event.event_type === 'run_failed' && event.actor_id === 'human').at(-1);
+  if (!source) return;
+  const tasks = await c.tasks.list();
+  for (const role of c.status().roles) {
+    const task = tasks.filter(item => item.owner_id === role.agent_id && ['completed', 'failed', 'cancelled'].includes(item.state)).at(-1);
+    if (!task) continue;
+    await new ModelTaskExperienceLearner({ complete: connection.complete }, connection.model).learn(c, {
+      agentId: role.agent_id, taskId: task.task_id, taskType: '人类验收失败', outcomeEventId: source.event_id,
+    }, { reviewer: memoryReviewer });
   }
 }

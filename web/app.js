@@ -375,7 +375,7 @@ $('global-tools-form').onsubmit=async e=>{
   catch(error){setUI($('global-tools-result'),'textContent',uiMessage(error.message));}
   finally{$('save-global-tools').disabled=false;}
 };
-$('sync-memory').onclick=async()=>{const b=$('sync-memory');b.disabled=true;try{const result=await api('/api/memory/sync',{});setUI($('sync-memory-result'),"textContent",ui("已检查 {0} 个历史阶段，重复经验不会重复写入。",[result.count]));}catch(error){notice(error);}finally{b.disabled=false;}};
+$('sync-memory').onclick=async()=>{const b=$('sync-memory');b.disabled=true;try{const result=await api('/api/memory/sync',{});setUI($('sync-memory-result'),"textContent",ui("已保存 {0} 条已通过模型审核和人类验收的历史经验；未调用模型。",[result.count]));}catch(error){notice(error);}finally{b.disabled=false;}};
 function populateChatTeams() {
   const selected=$('chat-team').value;$('chat-team').replaceChildren();const standalone=node('option',ui("独立聊天（默认角色）"));standalone.value='direct-chat';$('chat-team').append(standalone);
   for(const profile of savedTeams){const option=node('option',profile.team_id);option.value=profile.team_id;$('chat-team').append(option);}

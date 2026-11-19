@@ -168,12 +168,9 @@ const server = createServer(async (req, res) => {
       try {
       const entries=await readdir(join(config.rootDir,'runs')).catch(()=>[]);let count=0;
       for(const id of entries.filter(id=>/^[0-9a-f-]{36}$/i.test(id))) {
-        const c=await PhaseTwoRuntime.open(config.rootDir,id);if(!['failed','completed'].includes(c.status().state))continue;
-        const events=await c.eventLog.read(id);
-        for(const task of await c.tasks.list())if(['completed','failed'].includes(task.state)) {
-          const reason=task.state==='failed'?String(events.filter(e=>e.task_id===task.task_id && e.payload.to==='failed').at(-1)?.payload.reason||'阶段失败'):undefined;
-          await learnTask(c,task,reason,c.status().state==='completed');count++;
-        }
+        const c=await PhaseTwoRuntime.open(config.rootDir,id);
+        if(!['failed','completed'].includes(c.status().state))continue;
+        count += await reviewRunLearning(c,c.status().state==='completed');
       }
       return json(res,200,{ok:true,count});
       } finally {memorySyncing=false;}
@@ -217,7 +214,7 @@ const server = createServer(async (req, res) => {
         active.add(match[1]);
         try {
           await c.resolveApproval(approval.approval_id,b.decision as 'approved'|'rejected','human');
-          if(b.decision==='rejected') {await learnTask(c,await c.tasks.get(approval.task_id!), '人类拒绝工具执行。');await c.failRun('human','人类拒绝工具执行。');await c.generateReport();active.delete(match[1]);}
+          if(b.decision==='rejected') {await learnTask(c,await c.tasks.get(approval.task_id!), {complete:r=>current.provider.complete(r),model:current.model});await c.failRun('human','人类拒绝工具执行。');await c.generateReport();active.delete(match[1]);}
           else if(c.status().scenario_id==='web-direct')await runTeam(match[1]);
           else {void runTeam(match[1]).catch(()=>active.delete(match[1]));return json(res,202,{ok:true});}
           const updated=await PhaseTwoRuntime.open(config.rootDir,match[1]);
@@ -261,7 +258,7 @@ const server = createServer(async (req, res) => {
           if (b.decision === 'approved') await c.completeRun('human', '用户在网页接受最终输出');
           else await c.failRun('human', '用户拒绝最终输出');
           await reviewRunLearning(c,b.decision==='approved');
-          if(b.decision==='rejected')await learnRejection(c);
+          if(b.decision==='rejected') {const current=connection.snapshot();await learnRejection(c,{complete:r=>current.provider.complete(r),model:current.model});}
           await c.generateReport();
         } finally { approving.delete(match[1]); }
         return json(res, 200, { ok: true });
