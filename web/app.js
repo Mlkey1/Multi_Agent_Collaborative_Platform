@@ -30,8 +30,15 @@ let downloadText = '', downloadName = 'final.md', detailSignature = '', dialogGe
 const feedbackDrafts = new Map();
 function node(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) setUI(e,'textContent',text); if (cls) e.className = cls; return e; }
 async function api(path, data) {
-  const r = await fetch(path, {method:data ? 'POST' : 'GET', headers:{'x-workspace-token':token, ...(data ? {'content-type':'application/json'} : {})}, ...(data ? {body:JSON.stringify(data)} : {})});
-  const result = await r.json(); if (!r.ok) throw Error(result.error || '请求失败'); return result;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), path === '/api/chat' ? 240000 : 195000);
+  try {
+    const r = await fetch(path, {method:data ? 'POST' : 'GET', headers:{'x-workspace-token':token, ...(data ? {'content-type':'application/json'} : {})}, ...(data ? {body:JSON.stringify(data)} : {}), signal:controller.signal});
+    const result = await r.json(); if (!r.ok) throw Error(result.error || '请求失败'); return result;
+  } catch (error) {
+    if (controller.signal.aborted) throw Error('请求等待超时，请刷新页面，并在历史记录中确认任务状态后重试。');
+    throw error;
+  } finally { clearTimeout(timeout); }
 }
 function notice(error) { setUI($('notice'),'textContent',uiMessage(error.message || error)); $('notice').hidden = false; }
 function markdown(content) {
@@ -55,7 +62,9 @@ function bubble(parent, who, content, kind = '', allowDownload = true) {
   const e = node('article', undefined, 'bubble ' + kind); e.append(node('strong', who));
   if (kind === 'user' || kind === 'error') e.append(node('div', content));
   else {
-    e.append(markdown(content));
+    // UI labels are translation objects; only model text is Markdown.
+    e.append(content && typeof content === 'object' && 'uiKey' in content
+      ? node('div', content) : markdown(content));
     if (allowDownload) {
       const actions = node('div', undefined, 'message-actions');
       const preview = node('button', ui("查看源码 / 预览"), 'secondary'); preview.onclick = () => showText(ui('{0}的回复', [who]), content, 'response.md');
@@ -86,15 +95,16 @@ $('chat-form').onsubmit = async e => {
   const history = histories[historyKey()] || []; const pending = [...history, {role:'user', content:text}];
   renderChat(); if (!history.length) $('chat-messages').replaceChildren();
   bubble($('chat-messages'), ui('你'), text, 'user');
-  const wait = bubble($('chat-messages'), chatName(), ui('正在等待模型回复…'), '', false);
+  let wait;
   try {
+    wait = bubble($('chat-messages'), chatName(), ui('正在等待模型回复…'), '', false);
     const reply = await api('/api/chat', {agent, team:$('chat-team').value, messages:pending, uploads:pendingUploads.chat.map(f=>f.id)});
     chatExecutions.set(historyKey(),reply); pendingUploads.chat=[]; renderUploads('chat');
     if(reply.state==='paused'){histories[historyKey()]=pending;$('message').value='';renderChat();return;}
     if(reply.state==='failed'){renderChatActivity();throw Error(reply.error || '聊天执行失败');}
     histories[historyKey()] = [...pending, {role:'assistant', content:reply.content}]; $('message').value = ''; renderChat();
     if (reply.truncated) notice('本次回复达到长度上限，可要求模型继续。');
-  } catch (error) { wait.remove(); bubble($('chat-messages'), ui('连接提示'), uiMessage(error.message), 'error'); }
+  } catch (error) { wait?.remove(); bubble($('chat-messages'), ui('连接提示'), uiMessage(error.message), 'error'); }
   finally { busy = false; controls(); loadChatRuns().catch(notice); }
 };
 $('message').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-form').requestSubmit(); } };
