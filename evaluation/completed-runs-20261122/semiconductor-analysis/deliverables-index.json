@@ -1,0 +1,23 @@
+[
+  {
+    "file": "deliverables/01-e4bc42d8-7ac7-4b8f-a385-2ea5759d3f5b.md",
+    "agent": "researcher",
+    "task_id": "e4bc42d8-7ac7-4b8f-a385-2ea5759d3f5b",
+    "source_artifact_id": "73b362de-2f7d-4662-8be8-45a4c5d00ba0",
+    "sha256": "ffde365b6f921614188ed37167ab9a52b328654b9cda983b6c5b261a40d496c2"
+  },
+  {
+    "file": "deliverables/02-7b39b3f2-9efa-4f89-9980-7a766933f5b3.md",
+    "agent": "builder",
+    "task_id": "7b39b3f2-9efa-4f89-9980-7a766933f5b3",
+    "source_artifact_id": "ed2b46dd-ce41-4c1a-876a-9e9093b5e36a",
+    "sha256": "c5ee22d7bfa0f07c5c286030356e0b72654b8cb632b369b28e9c321c843242e3"
+  },
+  {
+    "file": "deliverables/03-final.md",
+    "agent": "reviewer",
+    "task_id": "d471562e-3fa8-4bda-a25e-92b694059bbc",
+    "source_artifact_id": "4b836497-ea51-42c2-a437-9604e29df5a3",
+    "sha256": "a0e08e44b7eb743a4659e22dd6fcc357e85edb532abf8dcdd344296222ddce8b"
+  }
+]

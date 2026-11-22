@@ -1,0 +1,75 @@
+{
+  "run_id": "c5f3c390-b0ef-4a02-9051-56150a65f7d1",
+  "team_id": "MidTest_20261122_S3",
+  "started_at": "2026-11-22T13:39:28.694Z",
+  "allocation_started_at": "2026-11-22T13:39:28.698Z",
+  "accepted_at": "2026-11-22T14:13:11.499Z",
+  "ended_at": "2026-11-22T14:13:11.499Z",
+  "run_state": "completed",
+  "run_elapsed_time_ms": 2022801,
+  "execution_time_ms": 1953113,
+  "output_generated_at": "2026-11-22T14:12:01.811Z",
+  "acceptance_time_ms": 2022801,
+  "task_completion_rate": 100,
+  "required_tasks_total": 4,
+  "required_tasks_completed": 4,
+  "overall_success": true,
+  "human_approval_count": 4,
+  "human_wait_time_ms": 331537,
+  "delegation_count": 2,
+  "tool_call_count": 44,
+  "tool_failure_count": 6,
+  "retry_count": 3,
+  "failure_modes": {
+    "tool_web_fetch": 6,
+    "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=true; completion_tokens=1536; reasoning_tokens=1030; tool_calls=0": 1,
+    "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=true; completion_tokens=4096; reasoning_tokens=1670; tool_calls=0": 1,
+    "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=false; completion_tokens=1536; reasoning_tokens=1537; tool_calls=0": 1
+  },
+  "task_metrics": [
+    {
+      "task_id": "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5",
+      "title": "制定计划",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T13:39:28.698Z",
+      "completed_at": "2026-11-22T13:45:36.556Z",
+      "ended_at": "2026-11-22T13:45:36.556Z",
+      "failure_count": 0,
+      "execution_time_ms": 189213
+    },
+    {
+      "task_id": "e4bc42d8-7ac7-4b8f-a385-2ea5759d3f5b",
+      "title": "阶段 1：半导体全价值链深度研究",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T13:45:04.202Z",
+      "completed_at": "2026-11-22T13:54:22.084Z",
+      "ended_at": "2026-11-22T13:54:22.084Z",
+      "failure_count": 1,
+      "execution_time_ms": 376338
+    },
+    {
+      "task_id": "7b39b3f2-9efa-4f89-9980-7a766933f5b3",
+      "title": "阶段 2：半导体行业风险与估值评估",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T13:45:04.208Z",
+      "completed_at": "2026-11-22T14:00:16.238Z",
+      "ended_at": "2026-11-22T14:00:16.238Z",
+      "failure_count": 1,
+      "execution_time_ms": 271948
+    },
+    {
+      "task_id": "d471562e-3fa8-4bda-a25e-92b694059bbc",
+      "title": "审查与最终输出",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T14:00:47.206Z",
+      "completed_at": "2026-11-22T14:11:39.990Z",
+      "ended_at": "2026-11-22T14:11:39.990Z",
+      "failure_count": 1,
+      "execution_time_ms": 349788
+    }
+  ]
+}

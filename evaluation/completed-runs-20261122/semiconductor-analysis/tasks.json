@@ -1,0 +1,78 @@
+[
+  {
+    "task_id": "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5",
+    "kind": "planning",
+    "acceptance_criteria": "An executable delegated task graph and explicit human approval of the plan.",
+    "run_id": "c5f3c390-b0ef-4a02-9051-56150a65f7d1",
+    "parent_task_id": null,
+    "title": "制定计划",
+    "description": "[AUTONOMOUS_PLAN] Inspect the team roster with task_list. Decompose the objective into concrete tasks and actually create them with task_delegate, including owners, dependencies and acceptance criteria. Negotiate via team_message when needed. Do not execute delegated work before human approval. If requirements are ambiguous, use [[ASK_HUMAN]].",
+    "required": true,
+    "owner_id": "coordinator",
+    "dependencies": [],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T13:39:28.697Z",
+    "updated_at": "2026-11-22T13:45:36.555Z"
+  },
+  {
+    "task_id": "e4bc42d8-7ac7-4b8f-a385-2ea5759d3f5b",
+    "kind": "execution",
+    "acceptance_criteria": "产出 work/research.md，满足以下标准：\n\n1. **覆盖完整**：P0（AI芯片/GPU/ASIC/推理、先进逻辑制程、代工格局、地缘政治与出口管制、存储/HBM）深度分析；P1（设备与材料、先进封装/Chiplet）重点覆盖；P2（EDA/IP、汽车/工业/IoT）一页简述。\n\n2. **地理权重**：美股 > 台湾/日韩 > 欧洲 > 中国。中国仅讲出口管制影响，不推荐个股。\n\n3. **关键数据点必须有来源标注**：市场规模、利润率、CAPEX 等数字需标清来源类型（财报/行业协会/研究机构/厂商宣传）。厂商宣传不能单独支撑判断。\n\n4. **CAPEX 核实**：如涉及 36.44 或 39.4× 等 CAPEX 相关倍数，必须核实数字、注明来源和日期。\n\n5. **主要玩家财务数据**：包含关键公司的营收、利润率、CAPEX、市场份额。\n\n6. **格式**：Markdown 文件，结构清晰，便于后续设计阶段直接引用。\n\n7. **Publish**：完成后用 artifact_publish 共享文件。",
+    "run_id": "c5f3c390-b0ef-4a02-9051-56150a65f7d1",
+    "parent_task_id": "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5",
+    "title": "阶段 1：半导体全价值链深度研究",
+    "description": "从 2026 年底视角，对半导体行业全价值链进行深度研究。P0 必覆盖（深度）：AI 芯片（GPU/ASIC/推理）、先进逻辑制程、晶圆代工格局（台积电/三星/英特尔）、地缘政治与出口管制、存储/HBM。P1 重点：半导体设备与材料、先进封装与 Chiplet。P2 一页带过：EDA/IP、汽车/工业/IoT。地理权重按美股 > 台湾/日韩 > 欧洲 > 中国排列；中国部分重点讲出口管制影响，不做个股推荐。每个关键数据点（市场规模、利润率、CAPEX 等）需标注来源类型：财报、行业协会、研究机构或厂商宣传——厂商宣传不能单独支撑判断。CAPEX 相关数字（如 36.44 和 39.4× 等倍数）需核实并注明来源与日期。产出 publish 为 research.md。",
+    "required": true,
+    "owner_id": "researcher",
+    "dependencies": [
+      "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T13:45:04.201Z",
+    "updated_at": "2026-11-22T13:54:22.084Z"
+  },
+  {
+    "task_id": "7b39b3f2-9efa-4f89-9980-7a766933f5b3",
+    "kind": "execution",
+    "acceptance_criteria": "产出 work/risk_assessment.md，满足以下标准：\n\n1. **估值分析**：P0 板块（AI 芯片、先进逻辑制程、代工、存储/HBM、设备）的远期 PE、EV/EBITDA、P/B 当前水平及历史分位。区分绝对估值与相对估值。\n\n2. **地缘政治风险**：台湾海峡风险量化（概率、影响程度、尾部情景）、出口管制升级路径、供应链分散化成本评估。\n\n3. **周期判断**：当前处于半导体周期哪个阶段？下行先行指标有哪些？列出 3-5 个关键监测信号。\n\n4. **技术颠覆**：哪些技术路径可能颠覆现有格局（如硅光子、量子计算、存算一体等），概率和时点判断。\n\n5. **CAPEX 过剩**：主要厂商的 CAPEX/营收比、产能利用率趋势、新增产能消化前景。\n\n6. **Long-only 视角**：风险分析以「超配/中性/低配」决策为框架，不做空头标的、不写对冲策略。\n\n7. **数据来源标注**：同阶段 1 要求，区分财报/行业协会/研究机构/厂商宣传。\n\n8. **Publish**：完成后用 artifact_publish 共享文件。",
+    "run_id": "c5f3c390-b0ef-4a02-9051-56150a65f7d1",
+    "parent_task_id": "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5",
+    "title": "阶段 2：半导体行业风险与估值评估",
+    "description": "从 2026 年底 long-only 全球股票基金视角，对半导体行业进行风险分析与估值评估。涵盖：台湾海峡风险、周期下行指标、技术颠覆风险、CAPEX 过剩风险、估值水位分析（远期 PE、EV/EBITDA、P/B 及其历史分位）。针对 P0 板块（AI 芯片、先进逻辑、代工、存储/HBM）给出估值区间和风险敞口判断。区分系统性风险与异质性风险。产出 publish 为 risk_assessment.md。",
+    "required": true,
+    "owner_id": "builder",
+    "dependencies": [
+      "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T13:45:04.206Z",
+    "updated_at": "2026-11-22T14:00:16.238Z"
+  },
+  {
+    "task_id": "d471562e-3fa8-4bda-a25e-92b694059bbc",
+    "kind": "review",
+    "acceptance_criteria": "All required criteria checked against evidence; final result still requires human acceptance.",
+    "run_id": "c5f3c390-b0ef-4a02-9051-56150a65f7d1",
+    "parent_task_id": null,
+    "title": "审查与最终输出",
+    "description": "Independently review the goal, every acceptance criterion, actual tool evidence and published artifacts. Use task_list and artifact_read. Do not treat a successful shell command as proof of business correctness. Delegate concrete corrections to specialists if needed. Otherwise produce a complete standalone final Markdown deliverable, identifying unmet requirements and evidence limits.",
+    "required": true,
+    "owner_id": "reviewer",
+    "dependencies": [
+      "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5",
+      "e4bc42d8-7ac7-4b8f-a385-2ea5759d3f5b",
+      "7b39b3f2-9efa-4f89-9980-7a766933f5b3"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T14:00:47.203Z",
+    "updated_at": "2026-11-22T14:11:39.989Z"
+  }
+]

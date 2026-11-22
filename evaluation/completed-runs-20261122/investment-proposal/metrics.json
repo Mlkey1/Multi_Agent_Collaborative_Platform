@@ -1,0 +1,97 @@
+{
+  "run_id": "072b4233-f45e-40c9-a711-3082f359936c",
+  "team_id": "MidTest_20261122_S3",
+  "started_at": "2026-11-22T12:55:58.395Z",
+  "allocation_started_at": "2026-11-22T12:55:58.397Z",
+  "accepted_at": "2026-11-22T13:38:12.639Z",
+  "ended_at": "2026-11-22T13:38:12.639Z",
+  "run_state": "completed",
+  "run_elapsed_time_ms": 2534242,
+  "execution_time_ms": 2516788,
+  "output_generated_at": "2026-11-22T13:37:55.185Z",
+  "acceptance_time_ms": 2534242,
+  "task_completion_rate": 100,
+  "required_tasks_total": 6,
+  "required_tasks_completed": 6,
+  "overall_success": true,
+  "human_approval_count": 4,
+  "human_wait_time_ms": 111738,
+  "delegation_count": 4,
+  "tool_call_count": 75,
+  "tool_failure_count": 7,
+  "retry_count": 7,
+  "failure_modes": {
+    "模型只返回了推理内容，未返回最终正文；不会把推理内容当成交付物。 诊断：finish_reason=stop; content=null; reasoning=true; completion_tokens=181; reasoning_tokens=181; tool_calls=0": 1,
+    "tool_web_fetch": 7,
+    "模型请求超时（超过当前请求时限）。可从失败阶段重试。": 4,
+    "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=false; completion_tokens=1536; reasoning_tokens=1536; tool_calls=0": 2
+  },
+  "task_metrics": [
+    {
+      "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+      "title": "制定计划",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T12:55:58.397Z",
+      "completed_at": "2026-11-22T12:59:33.124Z",
+      "ended_at": "2026-11-22T12:59:33.124Z",
+      "failure_count": 0,
+      "execution_time_ms": 147767
+    },
+    {
+      "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+      "title": "US Equity Market & Growth Sector Research",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T12:57:34.716Z",
+      "completed_at": "2026-11-22T13:13:10.964Z",
+      "ended_at": "2026-11-22T13:13:10.964Z",
+      "failure_count": 4,
+      "execution_time_ms": 446015
+    },
+    {
+      "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+      "title": "Risk Analysis: Drawdown, FX, DCA & Scenario Modeling",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T12:57:41.647Z",
+      "completed_at": "2026-11-22T13:21:03.146Z",
+      "ended_at": "2026-11-22T13:21:03.146Z",
+      "failure_count": 1,
+      "execution_time_ms": 385745
+    },
+    {
+      "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+      "title": "Portfolio Construction & Final Allocation",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T12:57:51.440Z",
+      "completed_at": "2026-11-22T13:23:55.182Z",
+      "ended_at": "2026-11-22T13:23:55.182Z",
+      "failure_count": 0,
+      "execution_time_ms": 149622
+    },
+    {
+      "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+      "title": "Client-Facing Investment Proposal Document",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T12:58:00.686Z",
+      "completed_at": "2026-11-22T13:35:21.258Z",
+      "ended_at": "2026-11-22T13:35:21.258Z",
+      "failure_count": 2,
+      "execution_time_ms": 390961
+    },
+    {
+      "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+      "title": "审查与最终输出",
+      "required": true,
+      "state": "completed",
+      "assigned_at": "2026-11-22T13:35:53.487Z",
+      "completed_at": "2026-11-22T13:37:32.315Z",
+      "ended_at": "2026-11-22T13:37:32.315Z",
+      "failure_count": 0,
+      "execution_time_ms": 98827
+    }
+  ]
+}

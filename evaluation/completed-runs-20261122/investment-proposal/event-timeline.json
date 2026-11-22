@@ -1,0 +1,3836 @@
+[
+  {
+    "occurred_at": "2026-11-22T12:55:58.395Z",
+    "event_type": "run_started",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.395Z",
+    "event_type": "agent_session_created",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.395Z",
+    "event_type": "agent_session_created",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.395Z",
+    "event_type": "agent_session_created",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.395Z",
+    "event_type": "agent_session_created",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.396Z",
+    "event_type": "task_created",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.397Z",
+    "event_type": "task_assigned",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.397Z",
+    "event_type": "message_sent",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.399Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.399Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:55:58.400Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:11.529Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:11.532Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:11.533Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:11.535Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:11.538Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:33.370Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:33.371Z",
+    "event_type": "message_sent",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:33.373Z",
+    "event_type": "approval_requested",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:33.374Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "from": "running",
+      "to": "awaiting_human",
+      "reason": "waiting for human approval"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:33.375Z",
+    "event_type": "run_paused",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:56:33.375Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:14.253Z",
+    "event_type": "message_sent",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:14.254Z",
+    "event_type": "approval_resolved",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:14.255Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "human",
+    "detail": {
+      "from": "awaiting_human",
+      "to": "queued",
+      "reason": "投资目标：A）长期增值，附带一点 D 的成分——资本长期增长为主，不追求稳定现金流，股息全部再投资。\n\n2. 投资时间跨度：C）长期（7–15 年），偏 10 年以上。没有近期动用计划，不是购房首付，也不是明确的退休储备，就是长期财富积累。\n\n3. 风险承受能力：C）进取，但带硬上限。 能接受 20%+ 波动，约 30% 回撤能扛住不卖，心理硬上限在 -35% 到 -40%。所以准确说是“B+ 偏进取”，不是无上限的 C。\n\n补充两条，供你分派任务时带上：\n\n全仓美股要单独写汇率风险（HKD/USD 波动对 100 万本金的隐性影响），这在之前已确认过。\n投资方式偏好分批定投，不要一次性全仓。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:14.256Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:14.258Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:14.259Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:14.262Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:34.708Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:34.713Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:34.715Z",
+    "event_type": "task_created",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:34.716Z",
+    "event_type": "task_assigned",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:34.716Z",
+    "event_type": "message_sent",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:34.716Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:34.720Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:41.641Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:41.644Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:41.646Z",
+    "event_type": "task_created",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:41.647Z",
+    "event_type": "task_assigned",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:41.648Z",
+    "event_type": "message_sent",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:41.648Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:41.651Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:51.434Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:51.438Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:51.439Z",
+    "event_type": "task_created",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:51.440Z",
+    "event_type": "task_assigned",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:51.440Z",
+    "event_type": "message_sent",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:51.441Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:57:51.444Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:00.681Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:00.683Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:00.685Z",
+    "event_type": "task_created",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:00.686Z",
+    "event_type": "task_assigned",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:00.686Z",
+    "event_type": "message_sent",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:00.687Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_delegate",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:00.689Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:05.702Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:05.706Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:05.707Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:05.709Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:05.712Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:23.433Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:23.435Z",
+    "event_type": "message_sent",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:23.437Z",
+    "event_type": "approval_requested",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:23.438Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "from": "running",
+      "to": "awaiting_human",
+      "reason": "waiting for human approval"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:23.439Z",
+    "event_type": "run_paused",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:23.440Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:49.506Z",
+    "event_type": "message_sent",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:49.507Z",
+    "event_type": "approval_resolved",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:49.508Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "human",
+    "detail": {
+      "from": "awaiting_human",
+      "to": "queued",
+      "reason": "确定"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:49.509Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:49.512Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:49.512Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:58:49.515Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:02.463Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:02.466Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:02.467Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:02.469Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:02.473Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:14.912Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:14.915Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "team_message"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:14.916Z",
+    "event_type": "message_sent",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:14.917Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "team_message",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:14.920Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:25.110Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:25.117Z",
+    "event_type": "tool_called",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "team_message"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:25.118Z",
+    "event_type": "message_sent",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:25.118Z",
+    "event_type": "tool_result",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "team_message",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:25.122Z",
+    "event_type": "model_request_started",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:33.119Z",
+    "event_type": "model_request_finished",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:33.121Z",
+    "event_type": "message_sent",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:33.124Z",
+    "event_type": "task_state_changed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "completed",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T12:59:48.686Z",
+    "event_type": "memory_update_proposed",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:10.354Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "actor_id": "coordinator",
+    "detail": {
+      "reason": "memory review did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:10.355Z",
+    "event_type": "approval_requested",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:10.357Z",
+    "event_type": "run_paused",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:10.358Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:37.703Z",
+    "event_type": "message_sent",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:37.705Z",
+    "event_type": "approval_resolved",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:37.706Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:37.708Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:37.708Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:37.711Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:45.720Z",
+    "event_type": "model_request_retrying",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:51.214Z",
+    "event_type": "model_request_retrying",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:57.168Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:00:57.169Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "failed",
+      "reason": "模型只返回了推理内容，未返回最终正文；不会把推理内容当成交付物。 诊断：finish_reason=stop; content=null; reasoning=true; completion_tokens=181; reasoning_tokens=181; tool_calls=0"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:11.183Z",
+    "event_type": "memory_update_proposed",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:40.364Z",
+    "event_type": "memory_model_reviewed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "reviewer",
+    "detail": {
+      "reason": "The lesson is directly supported by the evidence: the task failed because the model returned only reasoning tokens (content=null) and no final deliverable. The strategy to explicitly generate substantive final content and not treat reasoning as the answer matches this observed failure and will help prevent similar execution errors."
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:40.368Z",
+    "event_type": "memory_update_reviewed",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:40.369Z",
+    "event_type": "run_failed",
+    "task_id": null,
+    "actor_id": "web",
+    "detail": {
+      "reason": "模型只返回了推理内容，未返回最终正文；不会把推理内容当成交付物。 诊断：finish_reason=stop; content=null; reasoning=true; completion_tokens=181; reasoning_tokens=181; tool_calls=0"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:40.370Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:53.194Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "human",
+    "detail": {
+      "from": "failed",
+      "to": "queued",
+      "reason": "人类请求从失败阶段重试"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:53.196Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {
+      "reason": "retry_failed_tasks"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:53.198Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:53.199Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:01:53.203Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:02.007Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:02.010Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:03.204Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:03.206Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:04.021Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:04.027Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:04.682Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:04.688Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:05.372Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:05.378Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:12.000Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:12.004Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:13.949Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": "page HTTP 403",
+      "tool_name": "web_fetch",
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:13.956Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:15.079Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:15.087Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:16.049Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:16.058Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:16.613Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": "page HTTP 403",
+      "tool_name": "web_fetch",
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:02:16.622Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:03:16.629Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:03:16.631Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "failed",
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:03:46.323Z",
+    "event_type": "memory_update_proposed",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:03.316Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "reason": "memory review did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:03.318Z",
+    "event_type": "run_failed",
+    "task_id": null,
+    "actor_id": "web",
+    "detail": {
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:03.320Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:53.877Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "human",
+    "detail": {
+      "from": "failed",
+      "to": "queued",
+      "reason": "人类请求从失败阶段重试"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:53.878Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {
+      "reason": "retry_failed_tasks"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:53.880Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:53.881Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:04:53.887Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:02.198Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:02.202Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:03.325Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:03.330Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:04.040Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:04.047Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:04.816Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:04.824Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:09.464Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:09.469Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:09.944Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": "page HTTP 403",
+      "tool_name": "web_fetch",
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:09.953Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:10.187Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": "page HTTP 403",
+      "tool_name": "web_fetch",
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:10.195Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:10.980Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:10.989Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:18.477Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:18.482Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:19.330Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:19.337Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:20.326Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:20.334Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:21.040Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:05:21.047Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:06:21.051Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:06:21.056Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "failed",
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:06:38.181Z",
+    "event_type": "memory_update_proposed",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:06:53.813Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "reason": "memory review did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:06:53.814Z",
+    "event_type": "run_failed",
+    "task_id": null,
+    "actor_id": "web",
+    "detail": {
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:06:53.815Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:13.295Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "human",
+    "detail": {
+      "from": "failed",
+      "to": "queued",
+      "reason": "人类请求从失败阶段重试"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:13.297Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {
+      "reason": "retry_failed_tasks"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:13.300Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:13.302Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:13.308Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:19.735Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:19.740Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:20.853Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:20.862Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:21.364Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": "page HTTP 403",
+      "tool_name": "web_fetch",
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:21.374Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:22.363Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:22.370Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:28.534Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:28.539Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:29.273Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": "page HTTP 403",
+      "tool_name": "web_fetch",
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:29.281Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:30.440Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:30.445Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:31.410Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:31.417Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:35.918Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:35.922Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:36.592Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:36.609Z",
+    "event_type": "research_budget_exhausted",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:08:36.616Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:09:56.601Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:09:56.610Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:11:16.268Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:11:16.278Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:11:47.705Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:11:47.706Z",
+    "event_type": "model_output_partial",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:11:47.709Z",
+    "event_type": "message_sent",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:11:47.710Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "failed",
+      "reason": "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=false; completion_tokens=1536; reasoning_tokens=1536; tool_calls=0"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:16.192Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "reason": "memory distillation did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:16.195Z",
+    "event_type": "run_failed",
+    "task_id": null,
+    "actor_id": "web",
+    "detail": {
+      "reason": "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=false; completion_tokens=1536; reasoning_tokens=1536; tool_calls=0"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:16.196Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:29.426Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "human",
+    "detail": {
+      "from": "failed",
+      "to": "queued",
+      "reason": "人类请求从失败阶段重试"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:29.427Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {
+      "reason": "retry_failed_tasks"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:29.429Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:29.431Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:12:29.438Z",
+    "event_type": "model_request_started",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.953Z",
+    "event_type": "model_request_finished",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.956Z",
+    "event_type": "message_sent",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.957Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "file_write"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.960Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "file_write",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.960Z",
+    "event_type": "tool_called",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "tool_name": "artifact_publish"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.963Z",
+    "event_type": "artifact_published",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.963Z",
+    "event_type": "tool_result",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_publish",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:10.964Z",
+    "event_type": "task_state_changed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "completed",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:32.868Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "actor_id": "researcher",
+    "detail": {
+      "reason": "memory distillation did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:32.870Z",
+    "event_type": "task_state_changed",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:32.871Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:32.875Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:38.976Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:38.981Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "task_list"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:38.983Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:38.986Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "task_list",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:38.992Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:44.951Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:44.957Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:44.957Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:44.959Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:44.959Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:44.967Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:46.331Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:46.340Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:47.105Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:47.114Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:53.077Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:53.082Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:54.929Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:54.939Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:55.319Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": "page HTTP 403",
+      "tool_name": "web_fetch",
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:55.328Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:56.319Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:13:56.328Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:04.818Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:04.823Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:06.288Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:06.297Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_fetch"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:10.723Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "web_fetch",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:10.733Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "web_search"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:11.684Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "web_search",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:14:11.694Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:15:14.518Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:15:14.526Z",
+    "event_type": "tool_arguments_rejected",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "code_write"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:15:14.535Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:17:14.546Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:17:14.549Z",
+    "event_type": "task_state_changed",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "failed",
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:17:40.577Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "reason": "memory distillation did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:17:40.579Z",
+    "event_type": "run_failed",
+    "task_id": null,
+    "actor_id": "web",
+    "detail": {
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:17:40.580Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:18:19.077Z",
+    "event_type": "task_state_changed",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "human",
+    "detail": {
+      "from": "failed",
+      "to": "queued",
+      "reason": "人类请求从失败阶段重试"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:18:19.078Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {
+      "reason": "retry_failed_tasks"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:18:19.080Z",
+    "event_type": "task_state_changed",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:18:19.082Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:18:19.089Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:19:21.715Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:19:21.715Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:20:45.318Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:20:45.319Z",
+    "event_type": "model_output_partial",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:20:45.320Z",
+    "event_type": "model_request_started",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.133Z",
+    "event_type": "model_request_finished",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.135Z",
+    "event_type": "model_response_recovered",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.137Z",
+    "event_type": "message_sent",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.139Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "file_write"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.141Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "file_write",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.141Z",
+    "event_type": "tool_called",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "artifact_publish"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.144Z",
+    "event_type": "artifact_published",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.144Z",
+    "event_type": "tool_result",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_publish",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:03.146Z",
+    "event_type": "task_state_changed",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "completed",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:25.557Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "actor_id": "builder",
+    "detail": {
+      "reason": "memory distillation did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:25.560Z",
+    "event_type": "task_state_changed",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:25.562Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:21:25.567Z",
+    "event_type": "model_request_started",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:16.946Z",
+    "event_type": "model_request_retrying",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:23.926Z",
+    "event_type": "model_request_finished",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:23.926Z",
+    "event_type": "model_response_recovered",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:23.931Z",
+    "event_type": "tool_called",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:23.933Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:23.936Z",
+    "event_type": "tool_result",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "task_list",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:23.943Z",
+    "event_type": "model_request_started",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.124Z",
+    "event_type": "model_request_finished",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.129Z",
+    "event_type": "tool_called",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.129Z",
+    "event_type": "tool_called",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.130Z",
+    "event_type": "tool_result",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.130Z",
+    "event_type": "tool_result",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.138Z",
+    "event_type": "tool_called",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.138Z",
+    "event_type": "tool_called",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.139Z",
+    "event_type": "tool_result",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.139Z",
+    "event_type": "tool_result",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:22:28.149Z",
+    "event_type": "model_request_started",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:26.099Z",
+    "event_type": "model_request_finished",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:26.100Z",
+    "event_type": "model_request_started",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.172Z",
+    "event_type": "model_request_finished",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.173Z",
+    "event_type": "model_response_recovered",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.175Z",
+    "event_type": "message_sent",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.177Z",
+    "event_type": "tool_called",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "file_write"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.178Z",
+    "event_type": "tool_result",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "error": null,
+      "tool_name": "file_write",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.179Z",
+    "event_type": "tool_called",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "tool_name": "artifact_publish"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.181Z",
+    "event_type": "artifact_published",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.181Z",
+    "event_type": "tool_result",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_publish",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:23:55.182Z",
+    "event_type": "task_state_changed",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "completed",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:15.132Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "actor_id": "coordinator",
+    "detail": {
+      "reason": "memory distillation did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:15.135Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:15.137Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:15.143Z",
+    "event_type": "model_request_started",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:28.753Z",
+    "event_type": "model_request_finished",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:28.764Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "task_list"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:28.771Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:28.774Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "task_list",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:28.783Z",
+    "event_type": "model_request_started",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.100Z",
+    "event_type": "model_request_finished",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.106Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.106Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.107Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.107Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.115Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.115Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.116Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.116Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.125Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.126Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.126Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.127Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:24:35.134Z",
+    "event_type": "model_request_started",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:25:53.029Z",
+    "event_type": "model_request_finished",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:25:53.041Z",
+    "event_type": "model_request_started",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:27:10.959Z",
+    "event_type": "model_request_finished",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:27:10.976Z",
+    "event_type": "model_request_started",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:27:42.392Z",
+    "event_type": "model_request_finished",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:27:42.394Z",
+    "event_type": "model_output_partial",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:27:42.397Z",
+    "event_type": "message_sent",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:27:42.398Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "failed",
+      "reason": "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=false; completion_tokens=1536; reasoning_tokens=1536; tool_calls=0"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:05.333Z",
+    "event_type": "memory_update_proposed",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:23.866Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "reason": "memory review did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:23.870Z",
+    "event_type": "run_failed",
+    "task_id": null,
+    "actor_id": "web",
+    "detail": {
+      "reason": "模型长文本在有限续写后仍未完成；已保留部分回复和续写检查点，可从失败阶段重试继续。 诊断：finish_reason=length; content=string; reasoning=false; completion_tokens=1536; reasoning_tokens=1536; tool_calls=0"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:23.872Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:34.413Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "human",
+    "detail": {
+      "from": "failed",
+      "to": "queued",
+      "reason": "人类请求从失败阶段重试"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:34.416Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {
+      "reason": "retry_failed_tasks"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:34.418Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:34.420Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:28:34.431Z",
+    "event_type": "model_request_started",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:29:32.063Z",
+    "event_type": "model_request_retrying",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:30:34.442Z",
+    "event_type": "model_request_finished",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "failed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:30:34.446Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "failed",
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:31:03.407Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "reason": "memory distillation did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:31:03.409Z",
+    "event_type": "run_failed",
+    "task_id": null,
+    "actor_id": "web",
+    "detail": {
+      "reason": "模型请求超时（超过当前请求时限）。可从失败阶段重试。"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:31:03.411Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:34:17.585Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "human",
+    "detail": {
+      "from": "failed",
+      "to": "queued",
+      "reason": "人类请求从失败阶段重试"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:34:17.586Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {
+      "reason": "retry_failed_tasks"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:34:17.588Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:34:17.589Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:34:17.597Z",
+    "event_type": "model_request_started",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.248Z",
+    "event_type": "model_request_finished",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.252Z",
+    "event_type": "message_sent",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.253Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "file_write"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.255Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "file_write",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.255Z",
+    "event_type": "tool_called",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_publish"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.257Z",
+    "event_type": "artifact_published",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.258Z",
+    "event_type": "tool_result",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_publish",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:21.258Z",
+    "event_type": "task_state_changed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "completed",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:38.949Z",
+    "event_type": "memory_update_proposed",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:53.483Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "actor_id": "reviewer",
+    "detail": {
+      "reason": "memory review did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:53.486Z",
+    "event_type": "task_created",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "scheduler",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:53.487Z",
+    "event_type": "task_assigned",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "scheduler",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:53.488Z",
+    "event_type": "task_state_changed",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "web",
+    "detail": {
+      "from": "queued",
+      "to": "running",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:53.490Z",
+    "event_type": "memory_retrieved",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:53.495Z",
+    "event_type": "model_request_started",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:58.398Z",
+    "event_type": "model_request_finished",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:58.403Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "task_list"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:58.405Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:58.409Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "task_list",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:35:58.418Z",
+    "event_type": "model_request_started",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.781Z",
+    "event_type": "model_request_finished",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.787Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.787Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.788Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.788Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.807Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.807Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.808Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.808Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.816Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.816Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.817Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.817Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.824Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.824Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.824Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.825Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:04.831Z",
+    "event_type": "model_request_started",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:53.803Z",
+    "event_type": "model_request_finished",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:36:53.805Z",
+    "event_type": "model_request_started",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.305Z",
+    "event_type": "model_request_finished",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "status": "completed"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.306Z",
+    "event_type": "model_response_recovered",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.309Z",
+    "event_type": "message_sent",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.310Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "file_write"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.312Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "file_write",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.312Z",
+    "event_type": "tool_called",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "tool_name": "artifact_publish"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.314Z",
+    "event_type": "artifact_published",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.314Z",
+    "event_type": "tool_result",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_publish",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:32.315Z",
+    "event_type": "task_state_changed",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "web",
+    "detail": {
+      "from": "running",
+      "to": "completed",
+      "reason": null
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:55.181Z",
+    "event_type": "memory_learning_failed",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {
+      "reason": "memory distillation did not finish normally"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:55.185Z",
+    "event_type": "final_output_generated",
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:55.198Z",
+    "event_type": "approval_requested",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:55.199Z",
+    "event_type": "run_paused",
+    "task_id": null,
+    "actor_id": "reviewer",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:37:55.201Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:12.636Z",
+    "event_type": "approval_resolved",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:12.637Z",
+    "event_type": "run_resumed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:12.639Z",
+    "event_type": "run_output_accepted",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:12.639Z",
+    "event_type": "run_completed",
+    "task_id": null,
+    "actor_id": "human",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:12.645Z",
+    "event_type": "harness_report_generated",
+    "task_id": null,
+    "actor_id": "harness",
+    "detail": {}
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:31.500Z",
+    "event_type": "tool_called",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:31.501Z",
+    "event_type": "tool_result",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:35.166Z",
+    "event_type": "tool_called",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:35.168Z",
+    "event_type": "tool_result",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:45.883Z",
+    "event_type": "tool_called",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {
+      "tool_name": "artifact_read"
+    }
+  },
+  {
+    "occurred_at": "2026-11-22T13:38:45.884Z",
+    "event_type": "tool_result",
+    "task_id": null,
+    "actor_id": "builder",
+    "detail": {
+      "error": null,
+      "tool_name": "artifact_read",
+      "status": "ok"
+    }
+  }
+]

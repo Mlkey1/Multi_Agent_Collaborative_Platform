@@ -1,0 +1,121 @@
+[
+  {
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "kind": "planning",
+    "acceptance_criteria": "An executable delegated task graph and explicit human approval of the plan.",
+    "run_id": "072b4233-f45e-40c9-a711-3082f359936c",
+    "parent_task_id": null,
+    "title": "制定计划",
+    "description": "[AUTONOMOUS_PLAN] Inspect the team roster with task_list. Decompose the objective into concrete tasks and actually create them with task_delegate, including owners, dependencies and acceptance criteria. Negotiate via team_message when needed. Do not execute delegated work before human approval. If requirements are ambiguous, use [[ASK_HUMAN]].",
+    "required": true,
+    "owner_id": "coordinator",
+    "dependencies": [],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T12:55:58.396Z",
+    "updated_at": "2026-11-22T12:59:33.123Z"
+  },
+  {
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "kind": "execution",
+    "acceptance_criteria": "Research report (.md) covering: (1) US equity macro outlook for 10+ years, (2) 5-8 recommended growth ETFs with tickers and brief rationale, (3) sector allocation thesis, (4) current valuation context. Published via artifact_publish.",
+    "run_id": "072b4233-f45e-40c9-a711-3082f359936c",
+    "parent_task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "title": "US Equity Market & Growth Sector Research",
+    "description": "Research US stock market outlook for a 10+ year horizon. Identify growth-oriented ETFs and sectors suitable for a 25-year-old Hong Kong investor with HKD 1,000,000. Focus on: S&P 500/Nasdaq long-term growth thesis, recommended ETFs (e.g., VOO, QQQ, VTI, SCHG, sector ETFs), sector allocation rationale (tech, healthcare, consumer, green energy, etc.), and current valuations. All dividends are to be reinvested. Produce a research report as .md file.",
+    "required": true,
+    "owner_id": "researcher",
+    "dependencies": [
+      "61e833f5-34b1-4ced-9322-d3d3300937de"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T12:57:34.714Z",
+    "updated_at": "2026-11-22T13:13:10.963Z"
+  },
+  {
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "kind": "execution",
+    "acceptance_criteria": "Risk report (.md) covering: (1) portfolio VaR & max drawdown models showing -35% hard limit is respected, (2) HKD/USD FX risk quantification (historical volatility, impact on HKD 1M principal), (3) DCA strategy simulation vs lump sum comparison with entry schedule recommendation, (4) scenario analysis: bear/base/bull cases over 10 years. Published via artifact_publish.",
+    "run_id": "072b4233-f45e-40c9-a711-3082f359936c",
+    "parent_task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "title": "Risk Analysis: Drawdown, FX, DCA & Scenario Modeling",
+    "description": "Conduct comprehensive risk analysis for a US stock growth portfolio funded with HKD 1,000,000 via Dollar-Cost Averaging. Must address: (1) Portfolio drawdown modeling — ensure the -35% to -40% psychological hard limit is respected under historical stress scenarios. (2) HKD/USD currency risk — quantify the FX impact on principal given the HKD peg to USD and historical volatility. (3) DCA vs lump sum simulation — model a phased entry schedule (e.g., 6-12 months) and compare outcomes. (4) Multi-scenario projections: bear, base, bull cases over 10 years. Produce a risk report as .md file.",
+    "required": true,
+    "owner_id": "builder",
+    "dependencies": [
+      "61e833f5-34b1-4ced-9322-d3d3300937de"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T12:57:41.645Z",
+    "updated_at": "2026-11-22T13:21:03.145Z"
+  },
+  {
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "kind": "execution",
+    "acceptance_criteria": "Portfolio construction document (.md) with: (1) final allocation table with tickers, percentages, and rationale for each position, (2) DCA entry schedule with monthly amounts over specified period, (3) rebalancing rules and triggers, (4) dividend reinvestment plan, (5) synthesis linking research report and risk report findings. Published via artifact_publish.",
+    "run_id": "072b4233-f45e-40c9-a711-3082f359936c",
+    "parent_task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "title": "Portfolio Construction & Final Allocation",
+    "description": "Synthesize the Market Research report (from researcher) and Risk Analysis report (from builder) into a concrete portfolio allocation. The portfolio must: allocate ~HKD 1,000,000 into US stocks/ETFs via DCA, target long-term growth with dividends reinvested, respect -35% drawdown hard limit, and be understandable to a 25-year-old. Produce: (1) Final ticker list with percentage allocations and rationale, (2) DCA entry schedule with HKD amounts per tranche, (3) Rebalancing rules, (4) Monitoring framework. Wait for Task 1 and Task 2 to complete before starting.",
+    "required": true,
+    "owner_id": "coordinator",
+    "dependencies": [
+      "61e833f5-34b1-4ced-9322-d3d3300937de",
+      "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+      "4cb4036d-7b18-45be-a3b6-b113e3bba8a5"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T12:57:51.439Z",
+    "updated_at": "2026-11-22T13:23:55.181Z"
+  },
+  {
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "kind": "execution",
+    "acceptance_criteria": "Client-ready investment proposal (.md) that: (1) explains the portfolio in plain language a 25-year-old can understand, (2) covers allocation rationale, risks (including FX), DCA schedule, and expected outcomes, (3) is professionally formatted with clear sections, (4) includes all mandatory risk disclosures. Published via artifact_publish.",
+    "run_id": "072b4233-f45e-40c9-a711-3082f359936c",
+    "parent_task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "title": "Client-Facing Investment Proposal Document",
+    "description": "Transform the Portfolio Construction document (from coordinator) into a polished, client-facing investment proposal introduction. The audience is a 25-year-old Hong Kong investor with HKD 1,000,000. Must be in plain, accessible language — no jargon without explanation. Structure: (1) Executive Summary, (2) Your Investment Snapshot, (3) Portfolio Allocation Explained, (4) How We Enter the Market (DCA Plan), (5) Understanding the Risks (including FX risk, drawdown risk, market risk), (6) Expected Outcomes Over 10 Years, (7) Next Steps. Wait for Task 3 to complete.",
+    "required": true,
+    "owner_id": "reviewer",
+    "dependencies": [
+      "61e833f5-34b1-4ced-9322-d3d3300937de",
+      "945e4dbf-1418-44ba-937d-4198a2f43a74"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T12:58:00.684Z",
+    "updated_at": "2026-11-22T13:35:21.258Z"
+  },
+  {
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "kind": "review",
+    "acceptance_criteria": "All required criteria checked against evidence; final result still requires human acceptance.",
+    "run_id": "072b4233-f45e-40c9-a711-3082f359936c",
+    "parent_task_id": null,
+    "title": "审查与最终输出",
+    "description": "Independently review the goal, every acceptance criterion, actual tool evidence and published artifacts. Use task_list and artifact_read. Do not treat a successful shell command as proof of business correctness. Delegate concrete corrections to specialists if needed. Otherwise produce a complete standalone final Markdown deliverable, identifying unmet requirements and evidence limits.",
+    "required": true,
+    "owner_id": "reviewer",
+    "dependencies": [
+      "61e833f5-34b1-4ced-9322-d3d3300937de",
+      "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+      "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+      "945e4dbf-1418-44ba-937d-4198a2f43a74",
+      "67274b43-15ac-40dc-aec7-43fe78dc3a6f"
+    ],
+    "state": "completed",
+    "retries": 0,
+    "max_retries": 0,
+    "created_at": "2026-11-22T13:35:53.485Z",
+    "updated_at": "2026-11-22T13:37:32.314Z"
+  }
+]
