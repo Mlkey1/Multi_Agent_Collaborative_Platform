@@ -1,0 +1,34 @@
+[
+  {
+    "task_id": "ac16c44f-c058-49ef-8d6c-86f2e5fcbdd5",
+    "title": "制定计划",
+    "kind": "planning",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "e4bc42d8-7ac7-4b8f-a385-2ea5759d3f5b",
+    "title": "阶段 1：半导体全价值链深度研究",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "7b39b3f2-9efa-4f89-9980-7a766933f5b3",
+    "title": "阶段 2：半导体行业风险与估值评估",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "d471562e-3fa8-4bda-a25e-92b694059bbc",
+    "title": "审查与最终输出",
+    "kind": "review",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  }
+]

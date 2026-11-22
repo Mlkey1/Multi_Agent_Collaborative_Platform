@@ -1,0 +1,50 @@
+[
+  {
+    "task_id": "c3700c68-0436-4f39-9e44-6dc7605f3ff3",
+    "title": "制定计划",
+    "kind": "planning",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "8d016921-ab9f-4511-9d06-f0284d371443",
+    "title": "T1 – Evidence gathering & verification",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "baf9e090-b1ad-4694-918c-2c2843180301",
+    "title": "T2 – Evidence summary & verification table",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "27db0418-e0ef-4142-b25e-f6a97d5800d6",
+    "title": "T3 – Draft the fact-check article & multi-channel variants",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "f39acb13-f7a0-49ad-a2b8-8c03e0aa98ac",
+    "title": "T4 – Editorial review",
+    "kind": "execution",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "b13e4aef-07ad-45ee-86fb-58e645491e13",
+    "title": "审查与最终输出",
+    "kind": "review",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  }
+]

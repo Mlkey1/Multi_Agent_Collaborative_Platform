@@ -1,0 +1,82 @@
+[
+  {
+    "task_id": "355501ff-fc73-43eb-bb54-873f33dafde2",
+    "title": "制定计划",
+    "kind": "planning",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "018dcd03-6031-4113-96bb-ef4ddc08a7b4",
+    "title": "Research & Design Spec",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "786b48c5-2e3d-4695-a88e-e2655f3d39e2",
+    "title": "Build Flask Backend",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "d97fa92f-abbf-4f3a-ab0b-73d5a0021a2f",
+    "title": "Build Frontend UI",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "cancelled",
+    "required": false
+  },
+  {
+    "task_id": "28b406d5-10b9-4482-a4b9-002b936abf57",
+    "title": "Integration Testing",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "cancelled",
+    "required": false
+  },
+  {
+    "task_id": "75ea61eb-0aab-469f-bcbf-7499f5d95f49",
+    "title": "QA Review & Sign-off",
+    "kind": "execution",
+    "owner_id": "reviewer",
+    "state": "cancelled",
+    "required": false
+  },
+  {
+    "task_id": "01f58063-a5b4-454a-bbb5-38976f8ac484",
+    "title": "Build Frontend UI",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "d9190de3-3c91-4940-822b-f91ddbc6fd4f",
+    "title": "Integration Testing",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "090a2e1c-b8f7-45c2-a96e-44845ea9d1f6",
+    "title": "QA Review & Sign-off",
+    "kind": "execution",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "8036e356-2e52-45b8-91a1-bcc265acba2d",
+    "title": "审查与最终输出",
+    "kind": "review",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  }
+]

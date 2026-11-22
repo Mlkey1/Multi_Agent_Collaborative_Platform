@@ -1,0 +1,17 @@
+{
+  "run_id": "03c8afff-59ad-4427-ab8c-f8b1a8c28b91",
+  "run_state": "completed",
+  "started_at": "2026-11-22T16:51:10.069Z",
+  "accepted_at": "2026-11-22T17:29:48.080Z",
+  "ended_at": "2026-11-22T17:29:48.080Z",
+  "run_elapsed_time_ms": 2318010,
+  "human_wait_time_ms": 378943,
+  "required_tasks_total": 7,
+  "required_tasks_completed": 7,
+  "tool_call_count": 118,
+  "tool_failure_count": 4,
+  "retry_count": 1,
+  "delegation_count": 5,
+  "human_accepted": true,
+  "quality": "unverified"
+}

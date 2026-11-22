@@ -1,0 +1,74 @@
+[
+  {
+    "task_id": "12401740-2367-4e30-ab3e-7fd01d46d9fd",
+    "title": "制定计划",
+    "kind": "planning",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "52393dd3-a113-40d1-bef8-be4f16812262",
+    "title": "Backend Extension: Schema Migration + Cancel Soft-Delete + Dashboard API",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "57e82d3d-f7a0-4b00-b8cd-ac0a8aca6759",
+    "title": "Dashboard Frontend: Template + Chart.js Visualizations",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "f8c8b43c-29f5-4c21-b63a-f444bad29d58",
+    "title": "Integration Testing: Dashboard End-to-End Verification",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "e452b567-b6f2-4e2c-86cd-4912e8104636",
+    "title": "QA Review: Dashboard Extension Final Review",
+    "kind": "execution",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "27ff76c6-a845-40c1-b624-315d85b7880f",
+    "title": "审查与最终输出",
+    "kind": "review",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "81179ed1-9fca-4bf8-835a-3ae1e24cc300",
+    "title": "Fix B1 & B2: Remove stray code fence from DASHBOARD_TEMPLATE and publish work/app.py",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "b516d11c-2a82-479d-8373-660e4ed125dc",
+    "title": "Execute T3 Integration Testing: Seed data, run tests, publish test_report.md",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "f33d2bce-b3b2-40e7-a9a4-074d76ac355e",
+    "title": "审查与最终输出",
+    "kind": "review",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  }
+]

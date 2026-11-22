@@ -1,0 +1,50 @@
+[
+  {
+    "task_id": "61e833f5-34b1-4ced-9322-d3d3300937de",
+    "title": "制定计划",
+    "kind": "planning",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "339a2efa-adb4-4ac4-b256-00f500c6cfc4",
+    "title": "US Equity Market & Growth Sector Research",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "4cb4036d-7b18-45be-a3b6-b113e3bba8a5",
+    "title": "Risk Analysis: Drawdown, FX, DCA & Scenario Modeling",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "945e4dbf-1418-44ba-937d-4198a2f43a74",
+    "title": "Portfolio Construction & Final Allocation",
+    "kind": "execution",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "67274b43-15ac-40dc-aec7-43fe78dc3a6f",
+    "title": "Client-Facing Investment Proposal Document",
+    "kind": "execution",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "fa972629-049f-42c9-99d2-566173f5d839",
+    "title": "审查与最终输出",
+    "kind": "review",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  }
+]

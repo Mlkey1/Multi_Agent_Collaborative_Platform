@@ -1,0 +1,58 @@
+[
+  {
+    "task_id": "7813f261-a3da-4ce1-bb37-49423951add8",
+    "title": "制定计划",
+    "kind": "planning",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "13f87f98-ea94-4304-83df-cf6bf4e7faf3",
+    "title": "Deep Research: Hong Kong AI Summit 2026 Hackathon",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "f2e3b5b0-7fc9-4702-9bcd-55599413dbf1",
+    "title": "Fact-Check the Research Brief",
+    "kind": "execution",
+    "owner_id": "builder",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "3d53390e-0343-4abb-957f-dac2109b0fbc",
+    "title": "Write Main Campus News Article",
+    "kind": "execution",
+    "owner_id": "researcher",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "0ea70483-b6bc-4eca-9808-70213467001e",
+    "title": "Write Multi-Channel Variants",
+    "kind": "execution",
+    "owner_id": "coordinator",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "0c6f473d-0c79-4b2e-a45f-06585155b00a",
+    "title": "Final Editorial Review & QA",
+    "kind": "execution",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  },
+  {
+    "task_id": "7c670e7e-56fe-4c75-a80f-9bb81c224ddb",
+    "title": "审查与最终输出",
+    "kind": "review",
+    "owner_id": "reviewer",
+    "state": "completed",
+    "required": true
+  }
+]
