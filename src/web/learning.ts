@@ -17,6 +17,7 @@ const memoryReviewer: RoleDefinition = {
 };
 
 export async function taskMemoryContext(c: PhaseTwoRuntime, agentId: string): Promise<string> {
+  if (!await c.memoryEnabled()) return '';
   const matches = await c.retrieveMemory(agentId, { text: c.status().objective, limit: TASK_MEMORY_LIMIT });
   return formatTaskMemories(matches);
 }
@@ -29,6 +30,7 @@ async function humanDecision(c: PhaseTwoRuntime, accepted: boolean): Promise<boo
 
 /** Replace template-based learning with the original branch's distillation and review. */
 export async function learnTask(c: PhaseTwoRuntime, task: TaskRecord, connection: LearningConnection): Promise<MemoryLearningResult> {
+  if (!await c.memoryEnabled()) return {status:'skipped',reason:'Memory disabled for controlled evaluation.'};
   if (!task.owner_id) return { status: 'skipped', reason: 'Task has no owner.' };
   const current = await c.tasks.get(task.task_id);
   const teamSuccess = c.status().scenario_id !== 'web-direct' && current.state === 'completed';

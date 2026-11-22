@@ -1,7 +1,13 @@
-import { ProviderResponseError, diagnosticSummary } from '../providers/response-diagnostics.js';
+import { ProviderResponseError, ProviderTransportError, diagnosticSummary } from '../providers/response-diagnostics.js';
 export class ExecutionError extends Error {}
 /** Preserve useful causes without persisting arbitrary remote messages or secrets. */
 export function executionFailure(error:unknown):string {
+  if (error instanceof ProviderTransportError) {
+    if (error.code === 'invalid_json') return `模型服务返回非 JSON 响应（HTTP ${error.httpStatus ?? '未知'}），有限重试后仍未恢复；不一定是地址配置错误。`;
+    if (error.code === 'timeout') return '模型请求超时，有限重试后仍未恢复。已有工具结果与部分文本已保留。';
+    if (error.code === 'network') return '模型网络连接失败，有限重试后仍未恢复。';
+    return `模型接口 HTTP ${error.httpStatus}${error.retryable ? '，有限重试后仍未恢复' : '，请检查认证、权限或请求参数'}。`;
+  }
   if (error instanceof ProviderResponseError) {
     const reasons = {
       reasoning_only:'模型只返回了推理内容，未返回最终正文；不会把推理内容当成交付物。',
@@ -14,7 +20,7 @@ export function executionFailure(error:unknown):string {
   }
   if (error instanceof ExecutionError) return error.message;
   const message = error instanceof Error ? error.message : '';
-  if (/invalid JSON/i.test(message)) return '模型接口返回非 JSON 内容，请核对完整聊天地址。';
+  if (/invalid JSON/i.test(message)) return '模型接口返回非 JSON 内容；可能是上游服务异常，请检查响应状态及连接配置。';
   const status = message.match(/HTTP (\d{3})\b/)?.[1];
   if (status) return `模型接口 HTTP ${status}${status === '429' ? '（限流或额度不足）' : status === '401' || status === '403' ? '（认证或权限失败）' : ''}。`;
   if (/timed out|timeout/i.test(message)) return '模型请求超时（超过当前请求时限）。可从失败阶段重试。';

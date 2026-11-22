@@ -56,6 +56,8 @@ export class TaskGraph {
     const now = new Date().toISOString();
     const task: TaskRecord = {
       task_id: randomUUID(),
+      kind: input.kind,
+      acceptance_criteria: input.acceptance_criteria,
       run_id: this.runId,
       parent_task_id: input.parent_task_id ?? null,
       title: input.title,

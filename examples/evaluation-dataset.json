@@ -1,0 +1,33 @@
+{
+  "name": "Example memory comparison — replace with the official test set",
+  "cases": [
+    {
+      "id": "baseline-first",
+      "memory": "disabled",
+      "objective": "Write and save a standalone Markdown guide to detecting malformed UTF-8 in Python using only the standard library. Include runnable example code, two concrete test cases and limitations. Do not use the network or install packages.",
+      "acceptance_criteria": ["An actual Markdown file contains a standalone UTF-8 validation guide.", "The guide contains standard-library Python code, two concrete test cases and limitations.", "Claims of executed tests are supported by actual tool output; unexecuted examples are explicitly labelled."],
+      "plan_feedback": "Proceed with the proposed tasks using only available tools. Save actual .md or .txt files. Clearly label any test examples that were not executed."
+    },
+    {
+      "id": "baseline-repeat",
+      "memory": "disabled",
+      "objective": "Write and save a standalone Markdown guide to detecting malformed UTF-8 in Python using only the standard library. Include runnable example code, two concrete test cases and limitations. Do not use the network or install packages.",
+      "acceptance_criteria": ["An actual Markdown file contains a standalone UTF-8 validation guide.", "The guide contains standard-library Python code, two concrete test cases and limitations.", "Claims of executed tests are supported by actual tool output; unexecuted examples are explicitly labelled."],
+      "plan_feedback": "Proceed with the proposed tasks using only available tools. Save actual .md or .txt files. Clearly label any test examples that were not executed."
+    },
+    {
+      "id": "memory-first",
+      "memory": "enabled",
+      "objective": "Write and save a standalone Markdown guide to detecting malformed UTF-8 in Python using only the standard library. Include runnable example code, two concrete test cases and limitations. Do not use the network or install packages.",
+      "acceptance_criteria": ["An actual Markdown file contains a standalone UTF-8 validation guide.", "The guide contains standard-library Python code, two concrete test cases and limitations.", "Claims of executed tests are supported by actual tool output; unexecuted examples are explicitly labelled."],
+      "plan_feedback": "Proceed with the proposed tasks using only available tools. Save actual .md or .txt files. Clearly label any test examples that were not executed."
+    },
+    {
+      "id": "memory-repeat",
+      "memory": "enabled",
+      "objective": "Write and save a standalone Markdown guide to detecting malformed UTF-8 in Python using only the standard library. Include runnable example code, two concrete test cases and limitations. Do not use the network or install packages.",
+      "acceptance_criteria": ["An actual Markdown file contains a standalone UTF-8 validation guide.", "The guide contains standard-library Python code, two concrete test cases and limitations.", "Claims of executed tests are supported by actual tool output; unexecuted examples are explicitly labelled."],
+      "plan_feedback": "Proceed with the proposed tasks using only available tools. Save actual .md or .txt files. Clearly label any test examples that were not executed."
+    }
+  ]
+}

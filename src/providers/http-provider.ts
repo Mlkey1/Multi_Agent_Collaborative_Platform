@@ -1,4 +1,7 @@
-import { ProviderResponseError, type ResponseDiagnostics } from "./response-diagnostics.js";
+import { notifyRequestProgress } from './provider.js';
+import { assertBackbone } from './backbone-policy.js';
+import { ProviderResponseError, ProviderTransportError, type ResponseDiagnostics } from "./response-diagnostics.js";
+import { setTimeout as delay } from 'node:timers/promises';
 import type { LlmProvider, LlmRequest, LlmResponse, LlmToolCall } from "./provider.js";
 
 interface HttpProviderOptions {
@@ -9,6 +12,8 @@ interface HttpProviderOptions {
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
   authHeader?: "authorization" | "api-key";
+  /** Mainly useful for deterministic transport tests. Production defaults to bounded backoff. */
+  retryDelayMs?: number;
 }
 
 interface ChatResponse {
@@ -23,6 +28,7 @@ export class HttpChatProvider implements LlmProvider {
   public readonly name: "deepseek" | "hkgai";
 
   public constructor(private readonly options: HttpProviderOptions) {
+    assertBackbone(options.provider,options.endpoint,options.defaultModel);
     this.name = options.provider;
     if (!options.apiKey.trim()) throw new Error(`${options.provider} API key is missing`);
     const endpoint = new URL(options.endpoint);
@@ -32,6 +38,27 @@ export class HttpChatProvider implements LlmProvider {
   }
 
   public async complete(request: LlmRequest): Promise<LlmResponse> {
+    assertBackbone(this.options.provider,this.options.endpoint,request.model || this.options.defaultModel);
+    let current = request;
+    for (let attempt = 0; ; attempt++) {
+      request.signal?.throwIfAborted();
+      try {
+        const response = await this.completeOnce(current);
+        return attempt ? { ...response, recovery: { retries: attempt, continuations: 0 } } : response;
+      } catch (error) {
+        if (request.signal?.aborted) throw error;
+        const empty = error instanceof ProviderResponseError && ['reasoning_only', 'missing_content'].includes(error.code);
+        if (attempt >= 2 || (!empty && !(error instanceof ProviderTransportError && error.retryable))) throw error;
+        if (empty) current = { ...request, messages: [...request.messages, {
+          role: 'system', content: '上次响应没有最终正文。请直接在 assistant content 中给出简明最终回答；不要只返回推理，也不要声称执行了未执行的操作。',
+        }] };
+        await notifyRequestProgress(request,{phase:'retrying',attempt:attempt+1});
+        await delay((this.options.retryDelayMs ?? 500) * 2 ** attempt, undefined, { signal: request.signal });
+      }
+    }
+  }
+
+  private async completeOnce(request: LlmRequest): Promise<LlmResponse> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.options.timeoutMs ?? 60_000);
     const body = {
@@ -54,10 +81,17 @@ export class HttpChatProvider implements LlmProvider {
         body: JSON.stringify(body),
         signal: request.signal ? AbortSignal.any([request.signal, controller.signal]) : controller.signal,
       });
+      // Preserve the real HTTP failure even when an upstream gateway returns HTML.
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => {});
+        throw new ProviderTransportError('http', response.status);
+      }
+      if (!response.body) throw new ProviderResponseError('missing_content', {
+        http_status:response.status,finish_reason:'other',content_type:'missing',reasoning_present:false,tool_calls_count:0,
+      });
       const text = await readBoundedBody(response, 2_097_152);
       let payload: ChatResponse;
-      try { payload = JSON.parse(text) as ChatResponse; } catch { throw new Error(`${this.name} returned invalid JSON (HTTP ${response.status})`); }
-      if (!response.ok) throw new Error(`${this.name} HTTP ${response.status}: request failed`);
+      try { payload = JSON.parse(text) as ChatResponse; } catch { throw new ProviderTransportError('invalid_json', response.status); }
       if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new ProviderResponseError("invalid_response", {http_status:response.status,finish_reason:"other",content_type:"missing",reasoning_present:false,tool_calls_count:0});
       const choice = Array.isArray(payload?.choices) ? payload.choices[0] : undefined;
       const message = choice?.message;
@@ -97,7 +131,9 @@ export class HttpChatProvider implements LlmProvider {
         usage: payload.usage ? { input_tokens: payload.usage.prompt_tokens, output_tokens: payload.usage.completion_tokens, total_tokens: payload.usage.total_tokens } : undefined,
       };
     } catch (error) {
-      if (controller.signal.aborted) throw new Error(`${this.name} request timed out`);
+      if (request.signal?.aborted) throw error;
+      if (controller.signal.aborted) throw new ProviderTransportError('timeout');
+      if (error instanceof TypeError && /fetch|network/i.test(error.message)) throw new ProviderTransportError('network');
       throw error;
     } finally {
       clearTimeout(timeout);

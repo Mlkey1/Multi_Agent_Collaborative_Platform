@@ -22,6 +22,8 @@ export interface RunMetrics {
   run_state: string;
   run_elapsed_time_ms: number | null;
   execution_time_ms: number | null;
+  output_generated_at: string | null;
+  acceptance_time_ms: number | null;
   task_completion_rate: number;
   required_tasks_total: number;
   required_tasks_completed: number;
@@ -69,6 +71,7 @@ export function computeRunMetrics(events: EventEnvelope[]): RunMetrics {
   let startedAt: string | null = null;
   let allocationStartedAt: string | null = null;
   let acceptedAt: string | null = null;
+  let outputGeneratedAt: string | null = null;
   let endedAt: string | null = null;
   let runState = 'running';
   let humanApprovalCount = 0;
@@ -81,6 +84,7 @@ export function computeRunMetrics(events: EventEnvelope[]): RunMetrics {
 
   for (const event of events) {
     if (!startedAt || event.occurred_at < startedAt) startedAt = event.occurred_at;
+    if (event.event_type === 'final_output_generated') outputGeneratedAt = event.occurred_at;
     if (event.event_type === "run_started") startedAt = event.occurred_at;
     if (event.event_type === "run_completed" || event.event_type === "run_output_accepted") acceptedAt = event.occurred_at;
     if (event.event_type === 'run_paused') runState = 'paused';
@@ -163,7 +167,9 @@ export function computeRunMetrics(events: EventEnvelope[]): RunMetrics {
     ended_at: endedAt,
     run_state: runState,
     run_elapsed_time_ms: duration(allocationStartedAt ?? runStartedAt, endedAt),
-    execution_time_ms: duration(allocationStartedAt ?? runStartedAt, acceptedAt),
+    execution_time_ms: duration(allocationStartedAt ?? runStartedAt, outputGeneratedAt ?? acceptedAt),
+    output_generated_at: outputGeneratedAt,
+    acceptance_time_ms: duration(allocationStartedAt ?? runStartedAt, acceptedAt),
     task_completion_rate: required.length === 0 ? 0 : Number(((completed / required.length) * 100).toFixed(2)),
     required_tasks_total: required.length,
     required_tasks_completed: completed,

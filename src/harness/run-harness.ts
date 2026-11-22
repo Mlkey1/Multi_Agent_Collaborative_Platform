@@ -1,3 +1,4 @@
+import type { EvaluationResult } from './evaluate-run.js';
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { EventEnvelope } from "../domain/contracts.js";
@@ -31,6 +32,8 @@ export interface HarnessReport {
   conversation: ConversationIndexEntry[];
   artifacts: ArtifactIndexEntry[];
   event_count: number;
+  evaluation?: EvaluationResult;
+  memory: {retrieved: number; approved_updates: number; rejected_updates: number};
   failure_events: Array<{ event_type: string; occurred_at: string; task_id: string | null; actor_id: string; reason: string | null }>;
 }
 
@@ -109,6 +112,8 @@ export class RunHarness {
       conversation,
       artifacts,
       event_count: events.length,
+      evaluation:JSON.parse(await readFile(join(this.rootDir,'runs',runId,'evaluation.json'),'utf8').catch(()=>'null'))??undefined,
+      memory:{retrieved:events.filter(e=>e.event_type==='memory_retrieved').reduce((n,e)=>n+Number(e.payload.result_count??0),0),approved_updates:events.filter(e=>e.event_type==='memory_update_reviewed'&&e.payload.decision==='approved').length,rejected_updates:events.filter(e=>e.event_type==='memory_update_reviewed'&&e.payload.decision==='rejected').length},
       failure_events: failureEvents,
     };
     const runDir = join(this.rootDir, "runs", runId);
@@ -135,8 +140,12 @@ export class RunHarness {
       "",
       `- Run state: ${metrics.run_state}`,
       `- Overall success: ${metrics.overall_success ? "yes" : "no"}`,
-      `- Required task completion: ${metrics.task_completion_rate}% (${metrics.required_tasks_completed}/${metrics.required_tasks_total})`,
+      `- Workflow task completion: ${metrics.task_completion_rate}% (${metrics.required_tasks_completed}/${metrics.required_tasks_total})`,
       `- Execution time: ${metrics.execution_time_ms === null ? (metrics.ended_at ? "not accepted (run ended)" : "pending") : `${metrics.execution_time_ms} ms`}`,
+      `- Acceptance time: ${metrics.acceptance_time_ms ?? "pending"} ms`,
+      `- Independent quality: ${report.evaluation?.status ?? "unverified"}`,
+      `- Quality task completion: ${report.evaluation ? report.evaluation.task_quality_completion_rate.toFixed(2)+"%" : "unverified"}`,
+      `- Memory retrieved / approved / rejected: ${report.memory.retrieved} / ${report.memory.approved_updates} / ${report.memory.rejected_updates}`,
       `- Run elapsed time: ${metrics.run_elapsed_time_ms === null ? "pending" : `${metrics.run_elapsed_time_ms} ms`}`,
       `- Human approvals: ${metrics.human_approval_count}`,
       `- Human wait time: ${metrics.human_wait_time_ms} ms`,

@@ -20,6 +20,8 @@ export interface LlmRequest {
 }
 
 export interface LlmResponse {
+  /** Set by the tool executor from actual validation evidence, never by the model. */
+  execution_failure?: string;
   provider: "deepseek" | "hkgai" | "fake";
   model: string;
   content: string;
@@ -29,9 +31,16 @@ export interface LlmResponse {
   reasoning_content?:string;
   diagnostics?: ResponseDiagnostics;
   usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number };
+  /** Recovery metadata, without reasoning or raw service errors. */
+  recovery?: { retries: number; continuations: number };
 }
 
 export interface LlmProvider {
   readonly name: LlmResponse["provider"];
   complete(request: LlmRequest): Promise<LlmResponse>;
 }
+
+export interface RequestProgress {phase:'retrying';attempt:number;}
+const progressObservers=new WeakMap<LlmRequest,(progress:RequestProgress)=>Promise<void>>();
+export function observeRequest(request:LlmRequest,observer:(progress:RequestProgress)=>Promise<void>):void {progressObservers.set(request,observer);}
+export async function notifyRequestProgress(request:LlmRequest,progress:RequestProgress):Promise<void> {await progressObservers.get(request)?.(progress);}

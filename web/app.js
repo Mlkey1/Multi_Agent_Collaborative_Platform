@@ -55,7 +55,7 @@ function markdown(content) {
   return container;
 }
 function download(content, filename) {
-  const url = URL.createObjectURL(new Blob([content], {type:'text/markdown;charset=utf-8'}));
+  const url = URL.createObjectURL(new Blob([content], {type:/\.md$/i.test(filename)?'text/markdown;charset=utf-8':'text/plain;charset=utf-8'}));
   const a = node('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function bubble(parent, who, content, kind = '', allowDownload = true) {
@@ -212,6 +212,7 @@ async function loadChatRunDetail(force=false) {
     const box=$('chat-run-detail');box.replaceChildren();const names=Object.fromEntries(d.run.roles.map(r=>[r.agent_id,r.role]));
     const top=node('div',undefined,'row');top.append(node('h2',ui("单聊对话记录")),node('span',ui(states[d.run.state]||d.run.state),'badge'));box.append(top,node('p',ui("{0} · {1}",[d.run.team_id,()=>new Date(d.run.created_at).toLocaleString(UI.locale)])));
     for(const role of d.run.roles){const memory=node('button',ui("{0} · 查看记忆",[role.role]),'secondary');memory.onclick=()=>showMemory(id,role);box.append(memory);}
+    box.append(modelProgressPanel(d.activity,d.interrupted?'interrupted':d.run.state));
     const context=Array.isArray(d.chat_context)?d.chat_context:[];
     if(context.length)for(const message of context)bubble(box,message.role==='user'?ui('你'):d.run.roles[0].role,message.content,message.role==='user'?'user':'');
     for(const message of d.messages){if(context.length&&message.sender_id==='human')continue;bubble(box,names[message.sender_id]||(message.sender_id==='human'?ui('你'):message.sender_id),message.content,message.sender_id==='human'?'user':'');}
@@ -220,11 +221,12 @@ async function loadChatRunDetail(force=false) {
       if(d.tasks.some(t=>t.state==='failed')){const retry=node('button',ui("从失败阶段重试"),'secondary');retry.onclick=async()=>{retry.disabled=true;try{await api(`/api/runs/${id}/retry`,{});chatDetailSignature='';await loadChatRunDetail(true);await loadChatRuns();}catch(error){notice(error);}finally{retry.disabled=false;}};box.append(retry);}
     }
     for(const approval of d.approvals.filter(a=>a.state==='pending'&&['file_delete','git_commit','git_push'].includes(a.action)))box.append(toolApprovalPanel(id,approval,d.tools||[],async result=>{applyChatSnapshot(id,result);chatDetailSignature='';await loadChatRunDetail(true);await loadChatRuns();}));
+    for(const approval of d.approvals.filter(a=>a.state==='pending'&&a.action==='human_feedback'))box.append(feedbackPanel(id,approval));
     const report=node('button',ui("查看性能报告"),'secondary');report.onclick=async()=>{try{const result=await api(`/api/runs/${id}/report`);showText(ui("单聊性能报告"),result.content,'chat-report.md');}catch(error){notice(error);}};box.append(report);
-    const events=node('details');events.append(node('summary',ui("事件日志（最近 30 条）")));for(const event of d.events.slice(-30))events.append(node('div',ui("{0} {1} {2}",[()=>new Date(event.occurred_at).toLocaleTimeString(UI.locale),names[event.actor_id]||event.actor_id,event.event_type]),'event'));box.append(events,toolTraceView(d.tools||[]));
+    const events=node('details');events.append(node('summary',ui("事件日志（最近 30 条）")));for(const event of d.events.slice(-30))events.append(node('div',ui("{0} {1} {2}",[()=>new Date(event.occurred_at).toLocaleTimeString(UI.locale),names[event.actor_id]||event.actor_id,event.event_type]),'event'));const records=node('section',undefined,'execution-records');records.append(generatedFilesPanel(id),events,toolTraceView(d.tools||[]));box.append(records);
   }finally{chatHistoryPolling=false;}
 }
-$('refresh').onclick = () => loadRuns().catch(notice);
+$('refresh').onclick = () => {loadRuns().catch(notice);};
 $('team-form').onsubmit = async e => {
   e.preventDefault(); if(uploadBusy.team)return; $('start').disabled = true; $('notice').hidden = true;
   try {
@@ -280,7 +282,8 @@ function feedbackPanel(runId, approval) {
     e.preventDefault(); submit.disabled = true;
     try {
       await api(`/api/runs/${runId}/feedback`, {id:approval.approval_id, answer:answer.value});
-      feedbackDrafts.delete(approval.approval_id); detailSignature = ''; answer.blur(); await loadRuns(); await loadDetail(true);
+      feedbackDrafts.delete(approval.approval_id); detailSignature = ''; answer.blur();
+      if([...chatExecutions.values()].some(run=>run.run_id===runId)||selectedChatRun===runId){selectedChatRun=runId;chatDetailSignature='';await loadChatRunDetail(true);await loadChatRuns();}else{await loadRuns();await loadDetail(true);}
     } catch (error) { notice(error); } finally { submit.disabled = false; }
   };
   panel.append(form);
@@ -317,6 +320,7 @@ async function loadDetail(force = false) {
     const reuse = node('button', ui("将本次成员载入团队设置"), 'secondary');
     reuse.onclick = () => { fillProfile({team_id:d.run.team_id, roles:d.run.roles}); $('profile-picker').value = ''; setUI($('profile-result'),"textContent",ui("已载入本次运行的成员，点击保存后可用于新任务。")); openProfiles(); };
     box.append(reuse);
+    let failurePanel;
     if (d.run.state === 'failed') {
       const failures = d.events.filter(e => e.event_type === 'run_failed');
       const panel = node('section', undefined, 'approval failure-panel');
@@ -326,28 +330,43 @@ async function loadDetail(force = false) {
         retry.onclick = async () => { retry.disabled = true; try { await api(`/api/runs/${id}/retry`, {}); detailSignature = ''; await loadRuns(); await loadDetail(true); } catch (error) { notice(error); } finally { retry.disabled = false; } };
         panel.append(node('p', ui("保留已完成的计划和人类答复，仅重试失败阶段及其后续步骤。")), retry);
       }
-      box.append(panel);
+      failurePanel = panel;
     }
     if (d.interrupted) box.append(node('p', ui("服务重启后此运行已中断，请创建新任务。")));
     const members = node('div', undefined, 'team-members');
     for (const role of d.run.roles) { const b = node('button', ui("{0} · 查看记忆",[role.role]), 'secondary'); b.onclick = () => showMemory(id, role); members.append(b); } box.append(members);
     const steps = node('div', undefined, 'steps');
-    for (const t of d.tasks) { const s = node('div', undefined, 'step'); s.append(node('b', ui(t.title)), node('div', names[t.owner_id] || t.owner_id), node('span', ui(states[t.state] || t.state))); steps.append(s); } box.append(steps);
+    steps.classList.add('task-graph');
+    const taskNames=Object.fromEntries(d.tasks.map(t=>[t.task_id,t.title]));
+    for (const t of d.tasks) {
+      const card=node('div',undefined,`step task-${t.state}`);
+      card.append(node('b',ui(t.title)),node('div',names[t.owner_id]||t.owner_id),node('span',ui(states[t.state]||t.state),'badge'));
+      if(t.parent_task_id)card.append(node('small',ui('委派来源：{0}',[taskNames[t.parent_task_id]||t.parent_task_id])));
+      if(t.dependencies.length)card.append(node('small',ui('依赖：{0}',[t.dependencies.map(id=>taskNames[id]||id).join(' → ')])));
+      if(t.acceptance_criteria){const criteria=node('details');criteria.append(node('summary',ui('验收条件')),node('p',t.acceptance_criteria));card.append(criteria);}
+      const judged=d.evaluation?.criteria?.find(c=>c.id===t.task_id);
+      if(judged)card.append(node('small',ui(judged.passed?'独立评估：通过':'独立评估：未通过')),node('p',judged.reason));
+      steps.append(card);
+    }
     const pending = d.approvals.filter(a => a.state === 'pending');
     const question = pending.find(a => ['plan_feedback','human_feedback'].includes(a.action));
     for(const approval of pending.filter(a=>['file_delete','git_commit','git_push'].includes(a.action)))box.append(toolApprovalPanel(id,approval,d.tools||[],async()=>{detailSignature='';await loadDetail(true);await loadRuns();}));
     if(d.attachments?.length)box.append(node('p',uiMessage('输入文件：'+d.attachments.map(f=>f.path).join(' · '))));
     box.append(node('div', ui("团队讨论"), 'section-label'));
-    for (const m of d.messages) bubble(box, ui('{0}{1}',[names[m.sender_id] || (m.sender_id === 'human' ? ui('你 · Human') : m.sender_id),m.metadata?.partial ? ui(' · 未完成的部分输出') : '']), m.content, m.sender_id === 'human' ? 'user' : '');
+    for (const m of d.messages) bubble(box, ui('{0}{1}',[(names[m.sender_id] || (m.sender_id === 'human' ? ui('你 · Human') : m.sender_id))+(m.recipient_id?' → '+(names[m.recipient_id]||m.recipient_id):''),m.metadata?.partial ? ui(' · 未完成的部分输出') : '']), m.content, m.sender_id === 'human' ? 'user' : '');
     if (question) box.append(feedbackPanel(id, question));
     const acceptance = pending.find(a => a.action === 'accept_output'); if (acceptance) box.append(feedbackPanel(id, acceptance));
-    const finals = d.artifacts.filter(a => a.agent_id === 'reviewer'); const latest = finals[finals.length - 1];
-    if (latest) {
+    const finals = d.artifacts.filter(a => a.agent_id === 'reviewer' && a.filename === 'final.md'); const latest = finals[finals.length - 1];
+    const finalReady=d.tasks.every(t=>!t.required||t.state==='completed') && (d.tasks.at(-1)?.kind==='review'||(!d.tasks.some(t=>t.kind)&&d.tasks.at(-1)?.owner_id==='reviewer'));
+    if (latest && finalReady) {
       const card = node('section', undefined, 'final-version'); card.append(node('h2', d.run.state === 'completed' ? ui("已接受的最终版本") : ui("最终版本")), node('p', ui("保留完整 Markdown 原文，可预览或下载。")));
       const b = node('button', ui("预览 / 下载最终 Markdown"));
       b.onclick = async () => { try { showText(ui("最终版本"), await artifact(id, latest), 'final.md'); } catch (error) { notice(error); } };
       card.append(b); box.append(card);
     }
+    box.append(modelProgressPanel(d.activity,d.interrupted?'interrupted':d.run.state));
+    if(failurePanel)box.append(failurePanel);
+    box.append(node('div',ui('任务图与实际分工'),'section-label'),node('p',ui('按实际委派动态更新；流程完成与结果验收分别记录。'),'memory-note'),steps);
     box.append(node('div', ui("交付物与报告"), 'section-label'));
     for (const a of d.artifacts) {
       const b = node('button', ui("{0} · 预览 / 下载",[a.filename]), 'secondary');
@@ -356,13 +375,15 @@ async function loadDetail(force = false) {
     }
     const report = node('button', ui("查看性能报告"), 'secondary');
     report.onclick = async () => { try { const r = await api(`/api/runs/${id}/report`); showText(ui("性能报告"), r.content, 'report.md'); } catch (error) { notice(error); } }; box.append(report);
+    const executionRecords = node('section', undefined, 'execution-records');
     const events = node('details'); events.append(node('summary', ui("事件日志（最近 30 条）")));
-    for (const e of d.events.slice(-30)) events.append(node('div', ui("{0}  {1}  {2}",[()=>new Date(e.occurred_at).toLocaleTimeString(UI.locale),names[e.actor_id] || e.actor_id,e.event_type]), 'event')); box.append(events);
-    box.append(toolTraceView(d.tools||[]));
+    for (const e of d.events.slice(-30)) events.append(node('div', ui("{0}  {1}  {2}",[()=>new Date(e.occurred_at).toLocaleTimeString(UI.locale),names[e.actor_id] || e.actor_id,e.event_type]), 'event'));
+    executionRecords.append(generatedFilesPanel(id), events, toolTraceView(d.tools||[]));
+    box.append(executionRecords);
   } finally { polling = false; }
 }
 setInterval(() => { if (selectedRun && !$('team-view').hidden) loadDetail().catch(notice);if(selectedChatRun&&!$('chat-view').hidden)loadChatRunDetail().catch(notice); }, 3000);
-const toolNames = {web_search:'互联网搜索',web_fetch:'读取网页',file_read:'读取文件',file_write:'生成文档',file_update:'更新文档',file_delete:'删除文件',code_write:'编写代码',code_test:'运行测试',code_execute:'执行代码',git_init:'初始化 Git',git_add:'暂存文件',git_status:'Git 状态',git_diff:'Git 差异',git_commit:'提交 commit',git_push:'推送 GitHub'};
+const toolNames = {file_append:'追加文档片段',code_append:'追加代码片段',web_search:'互联网搜索',web_fetch:'读取网页',file_read:'读取文件',file_write:'生成文档',file_update:'更新文档',file_delete:'删除文件',code_write:'编写代码',code_test:'运行测试',code_execute:'执行代码',git_init:'初始化 Git',git_add:'暂存文件',git_status:'Git 状态',git_diff:'Git 差异',git_commit:'提交 commit',git_push:'推送 GitHub'};
 function checkedTools(box) {return [...box.querySelectorAll('input:checked')].map(e=>e.value);}
 function renderToolChoices(box, selected) {
   if(!box)return;box.replaceChildren();
@@ -421,7 +442,20 @@ function toolApprovalPanel(runId,approval,traces,onUpdated) {
 }
 function renderChatActivity(){
   const box=$('chat-activity');box.replaceChildren();$('chat-tool-records').replaceChildren();const key=historyKey(), currentAgent=agent;const run=chatExecutions.get(key);if(!run)return;
-  $('chat-tool-records').append(toolTraceView(run.tools||[]));
+  const records=node('section',undefined,'execution-records');
+  const events=node('details');events.append(node('summary',ui('事件日志（最近 30 条）')));
+  events.addEventListener('toggle',async()=>{
+    if(!events.open)return;
+    for(const child of [...events.children].slice(1))child.remove();
+    try{
+      const detail=await api(`/api/runs/${run.run_id}`);
+      const names=Object.fromEntries(detail.run.roles.map(role=>[role.agent_id,role.role]));
+      for(const event of detail.events.slice(-30))events.append(node('div',ui('{0} {1} {2}',[()=>new Date(event.occurred_at).toLocaleTimeString(UI.locale),names[event.actor_id]||event.actor_id,event.event_type]),'event'));
+    }catch(error){events.append(node('p',error.message));}
+  });
+  records.append(generatedFilesPanel(run.run_id),events,toolTraceView(run.tools||[]));
+  $('chat-tool-records').append(records);
+  for(const approval of (run.approvals||[]).filter(a=>a.state==='pending'&&a.action==='human_feedback'))box.append(feedbackPanel(run.run_id,approval));
   for(const approval of (run.approvals||[]).filter(a=>a.state==='pending'&&['file_delete','git_commit','git_push'].includes(a.action)))box.append(toolApprovalPanel(run.run_id,approval,run.tools||[],async result=>{
     const updated={...run,...result};chatExecutions.set(key,updated);
     const reply=result.messages?.filter(m=>m.sender_id===currentAgent&&m.recipient_id==='human').at(-1)?.content;
@@ -492,3 +526,52 @@ $('clear-connection').onclick = async () => {
     buildAgentEditors(); await loadTeams(); await loadChatRuns(); if (c.provider === 'fake') notice('当前为 fake 模型，仅演示流程。请在“模型连接”中配置真实模型。'); controls(); renderChat();
   } catch (error) { notice(error); setUI($('model'),"textContent",ui("连接失败")); }
 })();
+
+function generatedFilesPanel(runId) {
+  const panel=node('details');panel.append(node('summary',ui('生成的文件 · 下载 .md / .txt')));
+  panel.addEventListener('toggle',async()=>{
+    if(!panel.open)return;
+    for(const child of [...panel.children].slice(1))child.remove();
+    try {
+      const files=await api(`/api/runs/${runId}/files`);
+      if(!panel.open)return;
+      if(!files.length)panel.append(node('p',ui('暂无生成的文本文件。')));
+      for(const file of files){
+        const button=node('button',`${file.agent} / ${file.path} · 下载`,'secondary');
+        button.onclick=async()=>{try{const result=await api(`/api/runs/${runId}/files?agent=${encodeURIComponent(file.agent)}&path=${encodeURIComponent(file.path)}`);download(result.content,result.filename);}catch(error){notice(error);}};
+        panel.append(button);
+      }
+    }catch(error){panel.append(node('p',error.message));}
+  });
+  return panel;
+}
+
+function modelProgressPanel(activity, state='running') {
+  const panel=node('p',undefined,'model-progress');
+  if(!activity){panel.hidden=true;return panel;}
+  const active=activity.status==='running'&&state==='running';
+  const labels={waiting:'正在等待模型回复',retrying:'模型请求重试中',continuing:'正在续写未完成的正文',summarizing:'正在生成简短收尾',tool:'正在执行工具'};
+  panel.append(node('span',active?ui(labels[activity.phase]||'正在等待模型回复'):ui('最近一次请求')));
+  if(activity.tool_name)panel.append(node('span',` · ${activity.tool_name}`));
+  if(activity.attempt)panel.append(node('span',ui(' · 第 {0} 次重试',[activity.attempt])));
+  const elapsed=node('span');elapsed.dataset.elapsedStart=activity.started_at;elapsed.dataset.elapsedEnd=active?'':activity.finished_at||activity.started_at;
+  panel.append(elapsed);updateModelElapsed(panel);return panel;
+}
+function updateModelElapsed(parent=document){
+  for(const element of parent.querySelectorAll('[data-elapsed-start]')){
+    const end=element.dataset.elapsedEnd?Date.parse(element.dataset.elapsedEnd):Date.now();
+    const seconds=Math.max(0,Math.floor((end-Date.parse(element.dataset.elapsedStart))/1000));
+    setUI(element,'textContent',ui(' · 已用时 {0} 秒',[seconds]));
+  }
+}
+let activityPolling=false;
+setInterval(()=>{
+  updateModelElapsed();
+  if(!busy||activityPolling)return;
+  activityPolling=true;
+  const key=historyKey();
+  api(`/api/chat/activity?team=${encodeURIComponent($('chat-team').value||'direct-chat')}&agent=${encodeURIComponent(agent)}`).then(result=>{
+    if(!busy||key!==historyKey()||!result?.activity)return;
+    const box=$('chat-activity');box.querySelector('.model-progress')?.remove();box.prepend(modelProgressPanel(result.activity));
+  }).catch(()=>{}).finally(()=>{activityPolling=false;});
+},1000);

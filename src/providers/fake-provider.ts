@@ -8,6 +8,11 @@ export class DeterministicFakeProvider implements LlmProvider {
     const last = [...request.messages].reverse().find((message) => message.role === "user")?.content ?? "";
     const system = request.messages.find((message) => message.role === "system")?.content ?? "";
     let content = "FAKE_PROVIDER_RESPONSE: " + last.trim();
+    if(request.messages.some(m=>m.role==='user'&&m.content.includes('当前任务：[AUTONOMOUS_PLAN]')) && request.tools?.some(t=>(t as {function?:{name?:string}}).function?.name==='task_delegate') && !request.messages.some(m=>m.role==='tool')) {
+      return {provider:'fake',model:request.model,content:'Infrastructure fixture only: creating sample delegated tasks.',finish_reason:'tool_call',tool_calls:['researcher','builder'].map((owner,index)=>({id:`fake-delegate-${index}`,type:'function' as const,function:{name:'task_delegate',arguments:JSON.stringify({title:`Fake ${owner} task`,description:'Produce a text report for the fixture objective.',owner_id:owner,acceptance_criteria:'Text evidence is available; this fixture does not establish real task quality.'})}}))};
+    }
+
+    if(request.messages.some(m=>m.role==='user'&&m.content.includes('当前任务：'))) content='FAKE_PROVIDER_RESPONSE: Infrastructure fixture output only; no real-world completion is established.';
     // Mock the two structured memory contracts, without claiming real model review.
     if (system.includes("[MEMORY_DISTILL_V1]")) {
       const evidence = JSON.parse(last) as { outcome: string; task_summary: string; source_event_id: string };

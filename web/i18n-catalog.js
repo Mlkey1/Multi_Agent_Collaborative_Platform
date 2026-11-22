@@ -5,9 +5,9 @@ globalThis.UI_TRANSLATIONS = {
   "HKUST 网关 · DeepSeek / HKGAI 模型": "HKUST gateway · DeepSeek / HKGAI models",
   "Markdown 源码": "Markdown source",
   "api-key 请求头（HKUST）": "api-key header (HKUST)",
-  "git_push 默认仍被禁网及凭据配置阻断；界面会如实展示，不会假报已推送。": "git_push is unavailable with network isolation and no GitHub credentials. No push will be reported as successful.",
+  "推送 GitHub 需要 Docker 沙箱，并在启动服务的环境中设置 GITHUB_TOKEN。每次推送仍需人类批准。": "GitHub push needs the Docker sandbox and GITHUB_TOKEN in the server environment. Each push still needs human approval.",
   "◇ 团队任务": "◇ Team tasks",
-  "◌ 模型聊天": "◌ Agent chat",
+  "✦ 模型聊天": "✦ Agent chat",
   "♧ 团队设置": "♧ Team setup",
   "⚒ 全局工具": "⚒ Global tools",
   "⚙ 模型连接": "⚙ Model connection",
@@ -202,7 +202,8 @@ globalThis.UI_TRANSLATIONS = {
   " · 环境未就绪": " · Environment not ready",
   "真实调用时需要人类批准。": "Each actual invocation needs human approval.",
   "模型可在勾选后按需调用。": "Models may call this tool after it is enabled.",
-  "默认 Docker 禁网且没有 GitHub 凭据，push 当前不可用。": "Push is unavailable: Docker networking is disabled and GitHub credentials are not configured.",
+  "需要在启动服务的环境中设置 GITHUB_TOKEN。每次推送仍需人类批准。": "Set GITHUB_TOKEN in the server environment. Each push still needs human approval.",
+  "每次推送需要人类批准。令牌只用于这一次 push，不会写入仓库或交给模型。": "Each push needs human approval. The token is used only for that push and is not written into the repo or shown to the model.",
   "需要启动 Docker 并构建 macs-sandbox:phase3 镜像。": "Start Docker and build the macs-sandbox:phase3 image.",
   "当前为 fake 模型，仅演示流程。请在“模型连接”中配置真实模型。": "The fake model demonstrates the workflow only. Configure a real model in Model connection.",
   "当前为 fake 模型，仅演示流程。可在模型连接页配置真实模型。": "Using the offline fake demo. Configure a real model on the Model connection page.",
@@ -237,3 +238,39 @@ globalThis.UI_TRANSLATIONS = {
   "首次配置或更换 API 地址 / 认证方式后，请重新输入 API Key。": "Enter the API key when configuring a new endpoint or authentication method.",
   "请选择 HKGAI / HKUST 或 DeepSeek 服务。": "Choose HKGAI / HKUST or DeepSeek."
 };
+
+Object.assign(globalThis.UI_TRANSLATIONS, {
+  "任务图与实际分工": "Task graph and assignments",
+  "按实际委派动态更新；流程完成与结果验收分别记录。": "Updates from actual delegation. Workflow completion and result acceptance are recorded separately.",
+  "委派来源：{0}": "Delegated from: {0}",
+  "依赖：{0}": "Dependencies: {0}",
+  "验收条件": "Acceptance criteria",
+  "独立评估：通过": "Independent evaluation: passed",
+  "独立评估：未通过": "Independent evaluation: failed",
+  "运行指标与独立评估": "Run metrics and independent evaluation",
+  "流程完成：{0}/{1} · 最终输出耗时：{2} · 人类等待：{3}": "Workflow: {0}/{1} · Output time: {2} · Human wait: {3}",
+  "待生成": "Pending output",
+  "独立评估：{0} · 子任务质量通过率：{1}%": "Independent evaluation: {0} · Subtask quality pass rate: {1}%",
+  "通过": "Passed",
+  "未通过": "Failed",
+  "未验证": "Unverified",
+  "尚未独立评估；任务状态或命令成功不代表满足验收条件。": "Not independently evaluated. Task state or command success does not establish acceptance.",
+  "查看评估依据": "View evaluation evidence",
+  "下载评估 .md": "Download evaluation .md",
+  "重新评估": "Re-evaluate",
+  "独立评估结果": "Evaluate results",
+  "测试集评估": "Dataset evaluation",
+  "导入测试集配置并逐例执行；遇到人类审批会暂停。完成审批后继续批次。": "Import a dataset and execute cases in order. Human approvals pause the batch; resume after handling them.",
+  "导入并运行测试集": "Import and run dataset",
+  "评估执行中，遇到审批后返回…": "Evaluating; returning at the next approval gate…",
+  "批次已更新；请检查待处理审批。": "Batch updated; check pending approvals.",
+  "继续评估批次": "Resume evaluation batch",
+  "下载批次摘要 .md": "Download batch summary .md",
+  "生成的文件 · 下载 .md / .txt": "Generated files · Download .md / .txt",
+  "暂无生成的文本文件。": "No generated text files yet.",
+  "自主拆解 → 人类反馈 → 动态委派 → 审查 → 人工验收": "Autonomous planning → Human feedback → Dynamic delegation → Review → Human acceptance"
+});
+
+Object.assign(globalThis.UI_TRANSLATIONS,{"正在等待模型回复": "Waiting for the model", "模型请求重试中": "Retrying model request", "正在续写未完成的正文": "Continuing unfinished output", "正在生成简短收尾": "Generating a short summary", "正在执行工具": "Executing a tool", "最近一次请求": "Latest request", " · 第 {0} 次重试": " · Retry {0}", " · 已用时 {0} 秒": " · Elapsed: {0}s", "追加文档片段": "Append document chunk", "追加代码片段": "Append code chunk"});
+
+Object.assign(globalThis.UI_TRANSLATIONS,{"启用后同时提供分段追加能力，长文件无需一次生成完整 JSON。":"Enabling this also provides chunk appends, avoiding a single large JSON payload."});

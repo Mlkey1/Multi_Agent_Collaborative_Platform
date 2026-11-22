@@ -1,3 +1,4 @@
+import { WorkspaceManager } from '../src/isolation/workspace-manager.js';
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { createServer } from 'node:net';
@@ -57,4 +58,24 @@ test('local Web page and chat API use the migrated memory modules and retain the
   assert.equal(displayed.experiences[0].experience_id, memory.experiences[0].experience_id);
   assert.equal((await api('/api/memory/sync', {})).count, 0);
   assert.equal((await api('/api/memory?team=direct-chat&agent=builder')).experiences.length, 1);
+  const workspace=new WorkspaceManager(root,chat.run_id);
+  await workspace.write('builder','investment_proposal.md','# Actual proposal');
+  const files=await api(`/api/runs/${chat.run_id}/files`);
+  assert.ok(Array.isArray(files)&&files.some((f:{path:string})=>f.path==='investment_proposal.md'));
+  const file=await api(`/api/runs/${chat.run_id}/files?agent=builder&path=investment_proposal.md`);
+  assert.equal(file.content,'# Actual proposal');assert.equal(file.filename,'investment_proposal.md');
+  assert.equal((await api(`/api/runs/${chat.run_id}/evaluation`,{})).status,'unverified');
+  const detail=await api(`/api/runs/${chat.run_id}`);assert.equal(detail.metrics.task_completion_rate,100);assert.equal(detail.evaluation.status,'unverified');assert.equal(detail.activity.status,'completed');
+  assert.equal(await api('/api/chat/activity?team=direct-chat&agent=builder'),null);
+  const greeting=await api('/api/chat',{team:'direct-chat',agent:'coordinator',messages:[{role:'user',content:'hello'}]});
+  assert.equal(greeting.content,'Hello! How can I help you?');assert.equal(greeting.tools.length,0);assert.equal(greeting.state,'completed');
+  const batch=await api('/api/evaluations',{dataset:{name:'HTTP infrastructure fixture',cases:[{id:'one',objective:'Produce a short report',acceptance_criteria:['A report exists'],plan_feedback:'Proceed with the plan.'}]}});
+  assert.equal(batch.cases[0].state,'paused');
+  assert.equal((await api('/api/evaluations')).length,1);
+  const runId=batch.cases[0].run_id;
+  const team=await api(`/api/runs/${runId}`);assert.ok(team.tasks.some((t:{kind?:string})=>t.kind==='execution'));
+  const approval=team.approvals.find((a:{state:string;action:string})=>a.state==='pending'&&a.action==='accept_output');assert.ok(approval);
+  await api(`/api/runs/${runId}/approve`,{id:approval.approval_id,decision:'approved'});
+  const resumed=await api('/api/evaluations',{batch_id:batch.batch_id});assert.equal(resumed.complete,true);assert.equal(resumed.cases[0].evaluation.status,'unverified');
+
 });

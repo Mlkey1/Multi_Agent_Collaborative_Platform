@@ -1,3 +1,4 @@
+import { assertBackbone } from '../providers/backbone-policy.js';
 import { HttpChatProvider } from '../providers/http-provider.js';
 import { createConfiguredProvider } from '../providers/provider-factory.js';
 import { DeterministicFakeProvider } from '../providers/fake-provider.js';
@@ -45,6 +46,7 @@ export class ModelConnection {
     url.pathname = url.pathname.replace(/\/+$/, '');
     if (!url.pathname.endsWith('/chat/completions')) url.pathname += '/chat/completions';
     const endpoint = url.toString();
+    try {assertBackbone(String(input.provider),endpoint,String(input.model));}catch(error){throw new ConnectionInputError(error instanceof Error?error.message:String(error));}
     if (!['authorization','api-key'].includes(String(input.auth))) throw new ConnectionInputError('请选择正确的认证方式。');
     const auth = input.auth as Connection['auth'];
     if (input.apiKey !== undefined && typeof input.apiKey !== 'string') throw new ConnectionInputError('API Key 格式无效。');

@@ -6,8 +6,6 @@ import type { ArtifactRecord } from "../domain/contracts.js";
 import { EventLog } from "../events/event-log.js";
 import { WorkspaceManager } from "./workspace-manager.js";
 
-const ALLOWED_EXTENSIONS = new Set([".md", ".txt", ".html"]);
-
 export class ArtifactExchange {
   private readonly exchangeRoot: string;
   private readonly manifestPath: string;
@@ -18,7 +16,7 @@ export class ArtifactExchange {
     private readonly teamId: string,
     private readonly workspaces: WorkspaceManager,
     private readonly eventLog: EventLog,
-    private readonly allowHtml = false,
+    _allowHtml = false, // Legacy argument retained; HTML documents are no longer permitted.
   ) {
     this.exchangeRoot = join(runsRoot, runId, "artifact_exchange");
     this.manifestPath = join(runsRoot, runId, "artifacts.json");
@@ -26,16 +24,12 @@ export class ArtifactExchange {
 
   public async publish(agentId: string, relativePath: string, taskId: string | null = null, sharedWith: string[] = []): Promise<ArtifactRecord> {
     const extension = extname(relativePath).toLowerCase();
-    if (!ALLOWED_EXTENSIONS.has(extension)) throw new Error("only .md, .txt, and the documented .html exception may be published");
-    if (extension === ".html" && !this.allowHtml) throw new Error("HTML requires the explicit scenario exception");
+    if (![".md", ".txt"].includes(extension)) throw new Error("only .md and .txt documents may be published");
     const source = await this.workspaces.resolve(agentId, relativePath);
     const content = await readFile(source);
     if (content.byteLength > 1048576) throw new Error("artifact exceeds 1 MiB limit");
     const text = new TextDecoder("utf-8", { fatal: true }).decode(content);
     if (text.includes("\0")) throw new Error("artifact must be UTF-8 text");
-    if (extension === ".html" && (/<\s*(script|iframe|frame|form|object|embed|base|link|svg|math)\b/i.test(text) || /\bon\w+\s*=|javascript:|@import|url\s*\(|http-equiv\s*=/i.test(text) || /\b(?:src|href|action|poster)\s*=\s*(?!["']#)/i.test(text))) {
-      throw new Error("HTML must be static and self-contained; active content or remote scripts are forbidden");
-    }
     const artifactId = randomUUID();
     const filename = basename(relativePath);
     const destinationDir = join(this.exchangeRoot, artifactId);

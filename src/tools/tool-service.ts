@@ -120,14 +120,21 @@ export class ToolService {
     switch (request.toolName) {
       case "web_search": return webSearch(this.string(input, "query"));
       case "web_fetch": return webFetch(this.string(input, "url"));
+      case "file_append":
+      case "code_append": {
+        const path=this.string(input,"path");
+        const extensions=request.toolName==='file_append'?['.md','.txt']:['.js','.mjs','.cjs','.ts','.tsx','.jsx','.py','.json','.yml','.yaml','.css','.html','.sql','.sh','.toml'];
+        if(!extensions.includes(extname(path).toLowerCase()))throw new Error('Unsupported append file type');
+        return this.options.workspaces.append(request.agentId,path,this.string(input,'content'),Number(input.expected_bytes));
+      }
       case "file_read": return this.options.workspaces.read(request.agentId, this.string(input, "path"));
       case "file_write":
       case "file_update": {
         const path = this.string(input, "path");
-        const allowed = [".md", ".txt", ...(this.options.allowHtml ? [".html"] : [])];
+        const allowed = [".md", ".txt"];
         if (!allowed.includes(extname(path).toLowerCase())) throw new Error("document tools allow only .md/.txt; use code_write for source files");
         if (request.toolName === "file_update") await this.options.workspaces.metadata(request.agentId, path);
-        return this.options.workspaces.write(request.agentId, path, input.content as string);
+        return {path:await this.options.workspaces.write(request.agentId,path,input.content as string),bytes:Buffer.byteLength(input.content as string,'utf8')};
       }
       case "file_delete": await this.options.workspaces.remove(request.agentId, this.string(input, "path")); return { deleted: true };
       case "artifact_publish": return this.options.artifacts.publish(request.agentId, this.string(input, "path"), request.taskId ?? null, Array.isArray(input.shared_with) ? input.shared_with.map(String) : []);
@@ -151,7 +158,7 @@ export class ToolService {
       case "code_write": {
         const path = this.string(input, "path");
         if (![".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".json", ".yml", ".yaml", ".css", ".html", ".sql", ".sh", ".toml"].includes(extname(path).toLowerCase())) throw new Error("unsupported source file type");
-        return this.options.workspaces.write(request.agentId, path, input.content as string);
+        return {path:await this.options.workspaces.write(request.agentId,path,input.content as string),bytes:Buffer.byteLength(input.content as string,'utf8')};
       }
       case "git_init": return this.options.git.run(request.agentId, "init", input);
       case "git_add": return this.options.git.run(request.agentId, "add", input);

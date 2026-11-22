@@ -29,6 +29,8 @@ export const MESSAGE_TYPES = [
 export type MessageType = (typeof MESSAGE_TYPES)[number];
 
 export type EventType =
+  | "final_output_generated"
+  | "evaluation_completed"
   | "run_started"
   | "run_paused"
   | "run_resumed"
@@ -38,6 +40,13 @@ export type EventType =
   | "message_sent"
   | "tool_called"
   | "tool_result"
+  | "tool_arguments_rejected"
+  | "model_response_recovered"
+  | "model_output_partial"
+  | "model_request_started"
+  | "model_request_finished"
+  | "model_request_retrying"
+  | "research_budget_exhausted"
   | "approval_requested"
   | "approval_resolved"
   | "approval_consumed"
@@ -117,6 +126,8 @@ export interface MessageEnvelope {
 }
 
 export interface TaskRecord {
+  kind?: "planning" | "execution" | "review";
+  acceptance_criteria?: string;
   task_id: string;
   run_id: string;
   parent_task_id: string | null;
@@ -133,6 +144,8 @@ export interface TaskRecord {
 }
 
 export interface CreateTaskInput {
+  kind?: "planning" | "execution" | "review";
+  acceptance_criteria?: string;
   parent_task_id?: string | null;
   title: string;
   description: string;

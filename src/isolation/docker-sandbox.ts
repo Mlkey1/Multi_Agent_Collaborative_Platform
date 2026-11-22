@@ -20,19 +20,19 @@ export class DockerSandbox implements CodeExecutionSandbox {
     if (!Number.isSafeInteger(request.timeoutMs) || request.timeoutMs < 1 || request.timeoutMs > 120_000) throw new Error("timeout must be between 1ms and 120000ms");
     if (!Number.isSafeInteger(request.maxOutputBytes) || request.maxOutputBytes < 1 || request.maxOutputBytes > 1_048_576) throw new Error("output limit must be between 1 and 1048576 bytes");
     const hostRoot = await this.workspaces.rootFor(request.agentId);
-    const hostCwd = await this.workspaces.resolve(request.agentId, request.cwd ?? "work");
+    const hostCwd = request.cwd === "." ? await this.workspaces.rootFor(request.agentId) : await this.workspaces.resolve(request.agentId, request.cwd ?? "work");
     const cwdRelative = relative(hostRoot, hostCwd).replaceAll("\\", "/");
     const containerCwd = cwdRelative ? `/workspace/${cwdRelative}` : "/workspace";
     const hostMount = hostRoot.replaceAll("\\", "/");
     if (hostMount.includes(",")) throw new Error("Docker mount path cannot contain a comma");
     const containerName = `macs-${randomUUID()}`;
     const args = [
-      "run", "--rm", "--pull", "never", "--name", containerName, "--network", "none", "--read-only",
+      "run", "--rm", "--pull", "never", "--name", containerName, "--network", request.network ? "bridge" : "none", "--read-only",
       "--tmpfs", "/tmp:rw,noexec,nosuid,nodev",
       "--cpus", "1", "--memory", "512m", "--pids-limit", "64",
       "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true",
       "--user", "1000:1000", "--mount", `type=bind,src=${hostMount},dst=/workspace`,
-      "--env", "HOME=/tmp", "--entrypoint", request.command,
+      "--env", "HOME=/tmp", ...sandboxEnvArgs(request.env), "--entrypoint", request.command,
       "--workdir", containerCwd, this.image, ...(request.args ?? []),
     ];
     const started = Date.now();
@@ -64,4 +64,15 @@ export class DockerSandbox implements CodeExecutionSandbox {
       });
     });
   }
+}
+
+/** Allow only the Git config slots used to pass a push credential for one command. */
+function sandboxEnvArgs(env: Record<string, string> | undefined): string[] {
+  if (!env) return [];
+  const args: string[] = [];
+  for (const [key, value] of Object.entries(env)) {
+    if (!/^GIT_CONFIG_(?:COUNT|KEY_\d+|VALUE_\d+)$/.test(key) || /[\r\n\0]/.test(value)) throw new Error("sandbox environment is not allowed");
+    args.push("--env", `${key}=${value}`);
+  }
+  return args;
 }

@@ -3,7 +3,7 @@ import { objectSchema, pathField, stringField, type InputSchema } from "./schema
 
 export type ToolName =
   | "web_search" | "web_fetch" | "file_read" | "file_write" | "file_update" | "file_delete"
-  | "code_write" | "code_test" | "code_execute" | "git_init" | "git_add" | "git_status" | "git_diff"
+  | "file_append" | "code_append" | "code_write" | "code_test" | "code_execute" | "git_init" | "git_add" | "git_status" | "git_diff"
   | "git_commit" | "git_push" | "artifact_publish" | "artifact_read" | "human_ask" | "human_approve";
 
 export interface ToolDefinition {
@@ -20,6 +20,7 @@ export interface ToolDefinition {
 type BaseToolDefinition = Omit<ToolDefinition, "inputSchema" | "outputSchema">;
 
 const BASE_TOOL_DEFINITIONS: BaseToolDefinition[] = [
+  ...(["file_append", "code_append"] as const).map(name=>({name,requiredCapabilities:[name==='code_append'?'code':'file'],requiresApproval:false,timeoutMs:5000,outputLimitBytes:1024,network:false})),
   { name: "web_search", requiredCapabilities: ["research"], requiresApproval: false, timeoutMs: 30_000, outputLimitBytes: 256_000, network: true },
   { name: "web_fetch", requiredCapabilities: ["research"], requiresApproval: false, timeoutMs: 30000, outputLimitBytes: 128000, network: true },
   { name: "file_read", requiredCapabilities: ["file"], requiresApproval: false, timeoutMs: 5_000, outputLimitBytes: 1_048_576, network: false },
@@ -45,6 +46,8 @@ const executionSchema = objectSchema({ command: {...pathField,description:'只�
 const INPUT_SCHEMAS: Record<ToolName, InputSchema> = {
   web_search: objectSchema({ query: pathField }),
   web_fetch: objectSchema({ url: {type:"string",maxLength:2048} }),
+  file_append: objectSchema({path:pathField,content:{...stringField,maxLength:1048576,description:"Append UTF-8 text; resulting file must fit within 1 MiB. Backend handles chunked persistence. Use the last returned byte count as expected_bytes."},expected_bytes:{type:"integer",minimum:0,maximum:1048576}}),
+  code_append: objectSchema({path:pathField,content:{...stringField,maxLength:1048576},expected_bytes:{type:"integer",minimum:0,maximum:1048576}}),
   file_read: objectSchema({ path: pathField }),
   file_write: objectSchema({ path: pathField, content: stringField }),
   file_update: objectSchema({ path: pathField, content: stringField }),
@@ -54,7 +57,11 @@ const INPUT_SCHEMAS: Record<ToolName, InputSchema> = {
   git_init: objectSchema({}), git_add: objectSchema({ paths:{type:"array",items:{type:"string"}} }),
   git_status: objectSchema({}), git_diff: objectSchema({}),
   git_commit: objectSchema({ message: pathField }),
-  git_push: objectSchema({ remote: pathField, branch: pathField }),
+  git_push: objectSchema({
+    remote: { ...pathField, description: "远程名，例如 origin。" },
+    branch: { ...pathField, description: "远程分支名。当前提交会推到这个分支；仓库里还没有该分支时会新建，例如 ui-push-test。" },
+    repository: { type: "string", maxLength: 300, description: "https://github.com/所有者/仓库.git。不要在地址中写令牌，令牌由服务环境提供。" },
+  }, ["remote", "branch", "repository"]),
   artifact_publish: objectSchema({ path: pathField, shared_with: { type: "array", items: { type: "string" } } }, ["path"]),
   artifact_read: objectSchema({ artifact_id: pathField }),
   human_ask: objectSchema({ question: stringField }),

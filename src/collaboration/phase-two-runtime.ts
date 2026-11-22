@@ -81,6 +81,11 @@ export class PhaseTwoRuntime {
     return this.scheduler.runReady(executor, actorId);
   }
 
+  public async memoryEnabled(): Promise<boolean> {
+    try {return JSON.parse(await readFile(join(this.rootDir,'runs',this.record.run_id,'run-policy.json'),'utf8')).memory_enabled !== false;}
+    catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return true;throw error;}
+  }
+
   public memoryFor(agentId: string): MemoryStore {
     if (!this.record.roles.some((role) => role.agent_id === agentId)) throw new Error(`unknown agent: ${agentId}`);
     return this.memory.forAgent(agentId);

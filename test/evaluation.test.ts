@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { join } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
+import { rootFor, LearningProvider } from './helpers/task-experience-fixtures.js';
+import { DEFAULT_ROLES } from '../src/config/runtime-config.js';
+import { PhaseOneRuntime } from '../src/runtime/phase-one-runtime.js';
+import { PhaseTwoRuntime } from '../src/collaboration/phase-two-runtime.js';
+import { PinnedPiAdapter } from '../src/pi_adapter/pi-adapter.js';
+import { evaluateRun } from '../src/harness/evaluate-run.js';
+import { runDataset, validateDataset } from '../src/harness/dataset-runner.js';
+import type { LlmRequest,LlmResponse } from '../src/providers/provider.js';
+import { generatedFiles, generatedFile } from '../src/web/generated-files.js';
+import { WorkspaceManager } from '../src/isolation/workspace-manager.js';
+
+async function completedFixture(t:Parameters<typeof rootFor>[0]) {
+  const root=await rootFor(t);const runtime=new PhaseOneRuntime(root,new PinnedPiAdapter(join(root,'runs','pi')));
+  const run=await runtime.createRun({team_id:'quality',scenario_id:'web-team',objective:'Produce a report with verified facts',roles:DEFAULT_ROLES});t.after(()=>runtime.close(run));
+  const c=await PhaseTwoRuntime.open(root,run.run_id);const task=await c.createTask({kind:'execution',title:'Report',description:'Report',owner_id:'builder',acceptance_criteria:'Contains verified facts'},'human');
+  await c.tasks.transition(task.task_id,'running','scheduler');await c.sendMessage({message_type:'group_message',sender_id:'builder',group_id:run.team_id,task_id:task.task_id,content:'# Report\nVerified facts.'});
+  await c.tasks.transition(task.task_id,'completed','scheduler');
+  return {root,run,c,task};
+}
+function judge(r:LlmRequest):Promise<LlmResponse> {
+  const data=JSON.parse(r.messages[1].content);
+  return Promise.resolve({provider:'deepseek',model:'mock-evaluator',finish_reason:'stop',content:JSON.stringify({criteria:data.criteria.map((c:{id:string})=>({id:c.id,passed:true,reason:'The supplied report contains the required facts.',evidence_ids:[data.messages[0].id]}))})});
+}
+
+test('quality evaluator validates criterion coverage, evidence IDs and literal file assertions independently of workflow state',async t=>{
+  const {root,run}=await completedFixture(t);const ws=new WorkspaceManager(root,run.run_id);await ws.write('builder','investment_proposal.md','# Verified facts');
+  const passed=await evaluateRun(root,run.run_id,judge,'mock',['Report contains verified facts'],[{agent:'builder',path:'investment_proposal.md',includes:['Verified']}]);
+  assert.equal(passed.status,'passed');assert.equal(passed.human_accepted,false);assert.equal(passed.task_quality_completion_rate,100);
+  const failed=await evaluateRun(root,run.run_id,judge,'mock',['Report contains verified facts'],[{agent:'builder',path:'missing.md'}]);assert.equal(failed.status,'failed');
+  const fabricated=await evaluateRun(root,run.run_id,async r=>{const response=await judge(r);return {...response,content:response.content.replaceAll(JSON.parse(r.messages[1].content).messages[0].id,'foreign-private-event')};},'mock');assert.equal(fabricated.status,'unverified');
+  const fake=await evaluateRun(root,run.run_id,async r=>({...await judge(r),provider:'fake'}),'fake-model');assert.equal(fake.status,'unverified');
+  assert.ok((await readFile(join(root,'runs',run.run_id,'evaluation.md'),'utf8')).includes('unverified'));
+});
+
+test('generated downloads include root-level files, preserve source text and reject private inputs, symlinks and traversal',async t=>{
+  const {root,run}=await completedFixture(t);const ws=new WorkspaceManager(root,run.run_id);
+  await ws.write('builder','investment_proposal.md','# Proposal');await ws.write('builder','work/index.html','<h1>Hello</h1>');await ws.write('builder','input/private.md','Input');
+  const files=await generatedFiles(root,run.run_id,['builder']);assert.ok(files.some(f=>f.path==='investment_proposal.md'));assert.ok(!files.some(f=>f.path.startsWith('input/')));
+  assert.deepEqual(await generatedFile(root,run.run_id,'builder','work/index.html'),{filename:'index.html.txt',content:'<h1>Hello</h1>'});
+  await assert.rejects(generatedFile(root,run.run_id,'builder','input/private.md'));
+  await assert.rejects(generatedFile(root,run.run_id,'builder','work/../../state.json'));
+  const {symlink}=await import('node:fs/promises');await symlink(join(root,'runs',run.run_id,'state.json'),join(root,'workspaces',run.run_id,'builder','work','leak.txt'));
+  assert.ok(!(await generatedFiles(root,run.run_id,['builder'])).some(f=>f.path==='work/leak.txt'));
+  await assert.rejects(generatedFile(root,run.run_id,'builder','work/leak.txt'));
+});
+
+test('resumable dataset execution preserves human acceptance gates and memory-disabled controls',async t=>{
+  const root=await rootFor(t),provider=new LearningProvider();
+  const dataset={name:'Fixture, not course results',cases:[{id:'baseline',objective:'Produce a short report',acceptance_criteria:['A standalone report exists'],memory:'disabled' as const,plan_feedback:'Proceed with the proposed text tasks.'}]};
+  const first=await runDataset(root,dataset,DEFAULT_ROLES,r=>provider.complete(r),'fake-model','fake');
+  assert.equal(first.complete,false);assert.equal(first.cases[0].state,'paused');
+  let c=await PhaseTwoRuntime.open(root,first.cases[0].run_id);assert.equal((await c.approvals.list()).find(a=>a.state==='pending')?.action,'accept_output');
+  assert.equal((await c.memoryFor('builder').listProposals()).length,0);assert.equal((await c.eventLog.read(c.status().run_id)).filter(e=>e.event_type==='memory_retrieved').length,0);
+  const before=await runDataset(root,dataset,DEFAULT_ROLES,r=>provider.complete(r),'fake-model','fake',first.batch_id);assert.equal(before.complete,false);
+  const approval=(await c.approvals.list()).find(a=>a.state==='pending')!;await c.resolveApproval(approval.approval_id,'approved','human');await c.completeRun('human','Actual test operator acceptance');
+  const result=await runDataset(root,dataset,DEFAULT_ROLES,r=>provider.complete(r),'fake-model','fake',first.batch_id);
+  assert.equal(result.complete,true);assert.equal(result.cases[0].evaluation?.status,'unverified'); // fake cannot establish course success
+  assert.ok((await readFile(join(root,'evaluations',first.batch_id,'report.md'),'utf8')).includes('Goal completion rate: 0.00%'));
+  await assert.rejects(runDataset(root,{...dataset,name:'Changed data'},DEFAULT_ROLES,r=>provider.complete(r),'fake-model','fake',first.batch_id),/changed dataset/);
+});
+
+test('dataset rejects duplicate IDs and invalid assertion content',()=>{
+  const item={id:'a',objective:'A',acceptance_criteria:['A']};
+  assert.throws(()=>validateDataset({name:'Invalid',cases:[item,item]}),/Invalid/);
+  assert.throws(()=>validateDataset({name:'Invalid',cases:[{...item,file_assertions:[{agent:'builder',path:'a.md',includes:[12]}]}]}),/Invalid file/);
+});
