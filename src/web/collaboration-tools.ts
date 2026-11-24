@@ -11,15 +11,17 @@ const schemas = {
   team_message: objectSchema({ recipient_id: pathField, content: stringField }, ['content']),
   artifact_publish: objectSchema({ path: pathField }),
   artifact_read: objectSchema({ artifact_id: pathField }),
+  team_file_read: objectSchema({ agent_id: pathField, path: pathField }, ['agent_id', 'path']),
 };
 const descriptions: Record<keyof typeof schemas, string> = {
-  task_list: 'List the actual task graph, team roster, and published artifact IDs. Use member agent_id values when delegating. Only published artifacts are shared; private workspaces are not visible.',
+  task_list: 'List the actual task graph, team roster, and published artifact IDs. Use member agent_id values when delegating. Source files under a member work/ directory can be read with team_file_read. Other private files stay hidden.',
   task_delegate: 'Create an executable subtask for another specialist (or yourself), with concrete acceptance criteria. It depends on the current task and any supplied existing task IDs. Returns its actual task_id. Delegating does not mean the child work has finished. Use this to decompose the goal, request research, negotiate roles or ask for corrections.',
   task_reassign: 'Reassign a queued task you own, or any queued task if you are coordinator. Explain the negotiated reason. Running/completed tasks cannot be reassigned.',
-  task_cancel: 'Cancel a queued task you own, or any queued task if coordinator. Required cancelled tasks prevent acceptance; create replacements only when the human agrees to the scope change.',
+  task_cancel: 'Cancel a queued task you own, or any queued task if coordinator. A cancelled required task still blocks acceptance unless some later required task is completed. Create the replacement when correcting the plan; do not cancel required work just to drop it.',
   team_message: 'Send a real message to a teammate, or omit recipient_id to send to the group. Questions needing follow-up work must also be delegated as tasks; a message alone does not execute work.',
-  artifact_publish: 'Share an actual .md or .txt file from your private workspace with this team. Returns artifact_id. For source code, share a .txt copy; never claim files are shared without publishing.',
-  artifact_read: 'Read a published team artifact by its actual artifact_id. This does not read other agents’ private workspaces.',
+  artifact_publish: 'Share an actual .md or .txt file from your private workspace with this team. Returns artifact_id. Source code does not need a .txt copy; teammates read it with team_file_read.',
+  artifact_read: 'Read a published team artifact by its actual artifact_id. Use team_file_read for a teammate source file under work/.',
+  team_file_read: 'Read a UTF-8 source file from a teammate work/ directory. Pass agent_id (builder, researcher, reviewer, or coordinator) and path such as booking.py or meeting_room_booking/app.py. The work/ prefix is optional. This cannot read input, output, temp, or files outside work/.',
 };
 export const COLLABORATION_TOOLS = Object.keys(schemas);
 export const collaborationDefinitions = COLLABORATION_TOOLS.map(name => ({ type: 'function', function: { name, description: descriptions[name as keyof typeof schemas], parameters: schemas[name as keyof typeof schemas] } }));
@@ -50,6 +52,11 @@ export async function callCollaboration(c: PhaseTwoRuntime, current: TaskRecord,
       const owner = String(input.owner_id); assertMember(owner);
       await c.sendMessage({ message_type: 'group_message', sender_id: actor, group_id: c.status().team_id, task_id: task.task_id, content: `Reassigned to ${owner}: ${input.reason}` });
       return { status: 'ok', output: await c.tasks.assign(task.task_id, owner, actor) };
+    }
+    if (name === 'team_file_read') {
+      const owner = String(input.agent_id);
+      assertMember(owner);
+      return { status: 'ok', output: await c.readMemberWorkFile(owner, String(input.path)) };
     }
     if (name === 'team_message') {
       const recipient = input.recipient_id as string | undefined;

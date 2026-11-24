@@ -9,6 +9,7 @@ import { MessageBus, type SendMessageInput } from "./message-bus.js";
 import { TaskGraph } from "./task-graph.js";
 import { TaskScheduler, type TaskExecutor } from "./scheduler.js";
 import { WorkspaceManager } from "../isolation/workspace-manager.js";
+import { blockingRequiredTasks } from "./required-tasks.js";
 import { ArtifactExchange } from "../isolation/artifact-exchange.js";
 import { HostProcessSandbox } from "../isolation/host-process-sandbox.js";
 import { DockerSandbox } from "../isolation/docker-sandbox.js";
@@ -117,7 +118,7 @@ export class PhaseTwoRuntime {
   public async completeRun(actorId = "coordinator", acceptanceNote = "final output accepted"): Promise<RunRecord> {
     if (this.record.state === "completed") return this.record;
     if (this.record.state === "cancelled") throw new Error("cannot complete a cancelled run");
-    const incomplete = (await this.tasks.list()).filter((task) => task.required && task.state !== "completed");
+    const incomplete = blockingRequiredTasks(await this.tasks.list());
     if (incomplete.length > 0) throw new Error(`cannot complete run with incomplete required tasks: ${incomplete.map((task) => task.task_id).join(", ")}`);
     this.record = { ...this.record, state: "completed", updated_at: new Date().toISOString() };
     await this.writeRecord();
@@ -156,6 +157,17 @@ export class PhaseTwoRuntime {
       payload: { reason },
     });
     return this.record;
+  }
+
+  /** Read another member's source file. Only work/ is visible; input, output and temp stay private. */
+  public async readMemberWorkFile(agentId: string, relativePath: string): Promise<{ path: string; content: string }> {
+    const normalized = relativePath.trim().replace(/\\/g, "/").replace(/^\.\/+/, "");
+    const parts = normalized.split("/");
+    if (!normalized || parts.some(part => !part || part === "." || part === "..")) throw new Error("workspace path escapes the agent workspace");
+    const path = normalized.startsWith("work/") ? normalized : `work/${normalized}`;
+    if (!path.startsWith("work/") || path === "work/") throw new Error("only files under work/ can be read from another member");
+    const content = await new WorkspaceManager(this.rootDir, this.record.run_id).read(agentId, path);
+    return { path, content };
   }
 
   public async retryFailedRun(): Promise<void> {

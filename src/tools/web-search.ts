@@ -25,15 +25,66 @@ function decodeHtml(text: string): string {
     .replaceAll("&quot;", '"')
     .replaceAll("&#x27;", "'")
     .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">");
+    .replaceAll("&gt;", ">")
+    .replaceAll("&nbsp;", " ")
+    .replace(/&#(\d+);/g, (_, value: string) => String.fromCodePoint(Number(value)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, value: string) => String.fromCodePoint(Number.parseInt(value, 16)));
+}
+
+function visibleText(html: string): string {
+  return decodeHtml(html.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+}
+
+/** Bing wraps the real address in a /ck/a link. Keep only an http(s) target. */
+function resultUrl(href: string): string | null {
+  let link: URL;
+  try { link = new URL(decodeHtml(href), "https://www.bing.com"); }
+  catch { return null; }
+  const wrapped = link.searchParams.get("u");
+  if (wrapped?.startsWith("a1")) {
+    try {
+      const decoded = Buffer.from(wrapped.slice(2), "base64").toString("utf8");
+      if (/^https?:\/\//i.test(decoded)) return decoded;
+    } catch { /* Ignore a malformed tracking parameter. */ }
+  }
+  if (/^https?:\/\//i.test(link.href) && !/(^|\.)bing\.com$/i.test(link.hostname) && !/(^|\.)microsoft\.com$/i.test(link.hostname)) return link.href;
+  return null;
+}
+
+function bingHost(url: URL): boolean {
+  return url.protocol === "https:" && /(^|\.)bing\.com$/i.test(url.hostname);
+}
+
+async function fetchBing(endpoint: URL): Promise<Response> {
+  let current = endpoint;
+  for (let hop = 0; hop < 3; hop += 1) {
+    const response = await fetch(current, {
+      signal: AbortSignal.timeout(30_000),
+      redirect: "manual",
+      headers: {
+        accept: "text/html",
+        "accept-language": "en",
+        "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+      },
+    });
+    if (response.status < 300 || response.status >= 400) return response;
+    const location = response.headers.get("location");
+    if (!location) throw new Error("search redirect missing location");
+    const next = new URL(location, current);
+    if (!bingHost(next)) throw new Error("search redirect left Bing");
+    await response.body?.cancel();
+    current = next;
+  }
+  throw new Error("search redirected too many times");
 }
 
 /** Fixed public endpoint; the agent cannot supply an arbitrary destination. */
 export async function webSearch(query: string): Promise<SearchResult[]> {
   assertSafeSearchQuery(query);
-  const endpoint = new URL("https://html.duckduckgo.com/html/");
+  const endpoint = new URL("https://www.bing.com/search");
   endpoint.searchParams.set("q", query);
-  const response = await fetch(endpoint, { signal: AbortSignal.timeout(30_000), redirect: "error", headers: { accept: "text/html" } });
+  endpoint.searchParams.set("setlang", "en");
+  const response = await fetchBing(endpoint);
   if (!response.ok) throw new Error(`search HTTP ${response.status}`);
   if (!response.body) throw new Error("search returned no body");
   const reader = response.body.getReader();
@@ -52,14 +103,12 @@ export async function webSearch(query: string): Promise<SearchResult[]> {
   }
   const html = Buffer.concat(chunks).toString("utf8");
   const results: SearchResult[] = [];
-  const resultPattern = /<a[^>]*class=["'][^"']*result__a[^"']*["'][^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
-  for (const match of html.matchAll(resultPattern)) {
-    const link = new URL(decodeHtml(match[1]), endpoint);
-    const source = link.searchParams.get("uddg") ?? link.href;
-    if (!/^https?:\/\//i.test(source)) continue;
-    const title = decodeHtml(match[2].replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
-    if (!title) continue;
-    results.push({ title, url: source, snippet: "", retrieved_at: new Date().toISOString() });
+  for (const block of html.split(/<li class="b_algo"/).slice(1)) {
+    const href = block.match(/<h2[^>]*>[\s\S]*?<a[^>]*href="([^"]+)"/i)?.[1];
+    const title = visibleText(block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1] ?? "");
+    const url = href ? resultUrl(href) : null;
+    if (!href || !url || !title) continue;
+    results.push({ title, url, snippet: visibleText(block.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? ""), retrieved_at: new Date().toISOString() });
     if (results.length >= 10) break;
   }
   if (!results.length) throw new Error("search returned no parseable results");

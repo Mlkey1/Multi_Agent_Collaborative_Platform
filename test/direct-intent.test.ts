@@ -46,15 +46,43 @@ test('conversation mode rejects unsolicited model operations before writing file
   await assert.rejects(readFile(join(root,'workspaces',c.status().run_id,'builder','coordinator.py')),/ENOENT/);
 });
 
-test('root source paths select root cwd and failed tests override a model success claim',async t=>{
+test('source files are stored under work and failed tests override a model success claim',async t=>{
   const {root,runtime:c,request}=await fixture(t,'queued');const task=await c.tasks.get(request.taskId);await new GlobalTools(root).save(['code_write','code_test']);
   const original=c.openTools.bind(c);c.openTools=(options)=>{
     const service=original(options);const invoke=service.call.bind(service);
-    service.call=async req=>{if(req.toolName==='code_test'){assert.equal(req.input.cwd,'.');return {status:'failed',error:'syntax error',output:{status:'failed',exitCode:1}};}return invoke(req);};return service;
+    service.call=async req=>{if(req.toolName==='code_test'){assert.equal(req.input.cwd,undefined);return {status:'failed',error:'syntax error',output:{status:'failed',exitCode:1}};}return invoke(req);};return service;
   };
   let round=0;
   const result=await new AgentTools(root,async()=>++round===1?{...text(''),finish_reason:'tool_call',tool_calls:[{id:'write',type:'function',function:{name:'code_write',arguments:JSON.stringify({path:'coordinator.py',content:'invalid syntax'})}},{id:'test',type:'function',function:{name:'code_test',arguments:JSON.stringify({command:'python3',args:['-m','py_compile','coordinator.py']})}}]}:text('Syntax is correct; all tests passed.'),'test').execute(c,task,[{role:'user',content:'Create and test coordinator.py'}]);
   assert.ok(result?.execution_failure);assert.match(result!.content,/Validation did not pass/);assert.doesNotMatch(result!.content,/all tests passed/);
+  assert.equal(await readFile(join(root,'workspaces',c.status().run_id,'builder','work','coordinator.py'),'utf8'),'invalid syntax');
+});
+
+test('one corrective code_test can clear an earlier failed validation',async t=>{
+  const {root,runtime:c,request}=await fixture(t,'queued');const task=await c.tasks.get(request.taskId);await new GlobalTools(root).save(['code_test']);
+  const original=c.openTools.bind(c);c.openTools=(options)=>{
+    const service=original(options);const invoke=service.call.bind(service);
+    service.call=async req=>{
+      if(req.toolName!=='code_test')return invoke(req);
+      return String((req.input.args as string[] | undefined)?.[0] ?? '').includes('missing.py')
+        ? {status:'failed',error:'code execution failed',output:{status:'failed',exitCode:2,stderr:"can't open file '/workspace/work/work/missing.py'"}}
+        : {status:'ok',output:{status:'completed',exitCode:0,stdout:'Availability listed\n'}};
+    };return service;
+  };
+  let round=0;
+  const seen:string[]=[];
+  const result=await new AgentTools(root,async request=>{
+    seen.push(request.messages.map(m=>m.content).join('\n'));
+    round++;
+    if(round===1)return {...text(''),finish_reason:'tool_call',tool_calls:[{id:'bad',type:'function',function:{name:'code_test',arguments:JSON.stringify({command:'python3',args:['work/missing.py']})}}]};
+    if(round===2)return text('The script works.');
+    if(round===3)return {...text(''),finish_reason:'tool_call',tool_calls:[{id:'good',type:'function',function:{name:'code_test',arguments:JSON.stringify({command:'python3',args:['booking.py','list','Room A','2026-11-25'],cwd:'work'})}}]};
+    return text('code_test exited 0. Room A availability was listed.');
+  },'test').execute(c,task,[{role:'user',content:'Run booking.py'}]);
+  assert.equal(result?.execution_failure,undefined);
+  assert.match(result!.content,/exited 0/);
+  assert.match(seen[2],/最近一次 code_test 失败/);
+  assert.equal(round,4);
 });
 
 test('a direct task with recorded failed validation remains failed rather than learned as success',async t=>{

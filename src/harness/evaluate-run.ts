@@ -4,6 +4,7 @@ import { PhaseTwoRuntime } from '../collaboration/phase-two-runtime.js';
 import type { LlmRequest, LlmResponse } from '../providers/provider.js';
 import { writeJsonSnapshot } from '../storage/atomic-json.js';
 import { generatedFile } from '../web/generated-files.js';
+import { blockingRequiredTasks } from '../collaboration/required-tasks.js';
 
 export interface FileAssertion { agent: string; path: string; includes?: string[]; excludes?: string[]; }
 export interface CriterionResult { id: string; passed: boolean; reason: string; evidence_ids: string[]; }
@@ -20,7 +21,7 @@ export const EVALUATION_PROTOCOL = '[INDEPENDENT_EVALUATION_V1]';
 export async function evaluateRun(root: string, runId: string, complete: (r: LlmRequest) => Promise<LlmResponse>, model: string, requirements?: string[], assertions: FileAssertion[] = []): Promise<EvaluationResult> {
   const c = await PhaseTwoRuntime.open(root, runId);
   const tasks = await c.tasks.list();
-  if (!tasks.length || tasks.some(t => t.required && t.state !== 'completed')) throw new Error('Only runs with all required tasks completed can be evaluated');
+  if (!tasks.length || blockingRequiredTasks(tasks).length) throw new Error('Only runs with all required tasks completed can be evaluated');
   const events = await c.eventLog.read(runId);
   const publicMessages = (await c.messages.read()).filter(m => m.group_id === c.status().team_id || m.recipient_id === 'human');
   const report = await c.generateReport();

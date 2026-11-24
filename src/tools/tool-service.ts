@@ -13,6 +13,26 @@ import { limitUtf8 } from "../isolation/byte-limit.js";
 import { webFetch } from "./web-fetch.js";
 import { webSearch } from "./web-search.js";
 
+const WORKSPACE_TOP = new Set(["work", "output", "input", "temp"]);
+
+/** Code paths share the container directory. `app.py` and `pkg/app.py` are stored under work/; an existing work/ prefix is kept once. */
+export function sourcePath(path: string): string {
+  const normalized = path.trim().replace(/\\/g, "/").replace(/^\.\/+/, "");
+  const top = normalized.split("/")[0];
+  return WORKSPACE_TOP.has(top) ? normalized : `work/${normalized}`;
+}
+
+/** A source file stored under work/ can be read by the same relative name the model passed to code_write. */
+async function readSourceOrDocument(workspaces: WorkspaceManager, agentId: string, path: string): Promise<string> {
+  try {
+    return await workspaces.read(agentId, path);
+  } catch (error) {
+    const top = path.trim().replace(/\\/g, "/").replace(/^\.\/+/, "").split("/")[0];
+    if (WORKSPACE_TOP.has(top) || !(error instanceof Error) || !/ENOENT/.test(error.message)) throw error;
+    return workspaces.read(agentId, sourcePath(path));
+  }
+}
+
 export interface ToolCallRequest {
   agentId: string;
   toolName: ToolName;
@@ -122,12 +142,13 @@ export class ToolService {
       case "web_fetch": return webFetch(this.string(input, "url"));
       case "file_append":
       case "code_append": {
-        const path=this.string(input,"path");
+        const path=request.toolName==='code_append'?sourcePath(this.string(input,"path")):this.string(input,"path");
         const extensions=request.toolName==='file_append'?['.md','.txt']:['.js','.mjs','.cjs','.ts','.tsx','.jsx','.py','.json','.yml','.yaml','.css','.html','.sql','.sh','.toml'];
         if(!extensions.includes(extname(path).toLowerCase()))throw new Error('Unsupported append file type');
-        return this.options.workspaces.append(request.agentId,path,this.string(input,'content'),Number(input.expected_bytes));
+        const appended=await this.options.workspaces.append(request.agentId,path,this.string(input,'content'),Number(input.expected_bytes));
+        return {...appended,path};
       }
-      case "file_read": return this.options.workspaces.read(request.agentId, this.string(input, "path"));
+      case "file_read": return readSourceOrDocument(this.options.workspaces, request.agentId, this.string(input, "path"));
       case "file_write":
       case "file_update": {
         const path = this.string(input, "path");
@@ -156,9 +177,10 @@ export class ToolService {
       });
       }
       case "code_write": {
-        const path = this.string(input, "path");
+        const path = sourcePath(this.string(input, "path"));
         if (![".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".json", ".yml", ".yaml", ".css", ".html", ".sql", ".sh", ".toml"].includes(extname(path).toLowerCase())) throw new Error("unsupported source file type");
-        return {path:await this.options.workspaces.write(request.agentId,path,input.content as string),bytes:Buffer.byteLength(input.content as string,'utf8')};
+        await this.options.workspaces.write(request.agentId, path, input.content as string);
+        return { path, bytes: Buffer.byteLength(input.content as string, "utf8") };
       }
       case "git_init": return this.options.git.run(request.agentId, "init", input);
       case "git_add": return this.options.git.run(request.agentId, "add", input);

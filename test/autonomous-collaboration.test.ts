@@ -40,6 +40,11 @@ test('specialists can delegate, negotiate ownership and share only explicitly pu
   const read=await callCollaboration(c,coordinator,'artifact_read',{artifact_id:artifact.artifact_id});assert.equal(read.status,'ok');assert.match(JSON.stringify(read.output),/Verified findings/);
   await workspaces.write('researcher','output/page.html','<h1>Source</h1>');
   assert.equal((await callCollaboration(c,parent,'artifact_publish',{path:'output/page.html'})).status,'failed');
+  await workspaces.write('builder','work/booking.py','print("book")\n');
+  const sharedCode=await callCollaboration(c,parent,'team_file_read',{agent_id:'builder',path:'booking.py'});
+  assert.equal(sharedCode.status,'ok');assert.equal((sharedCode.output as {content:string}).content,'print("book")\n');
+  assert.equal((await callCollaboration(c,parent,'team_file_read',{agent_id:'builder',path:'output/findings.md'})).status,'failed');
+  assert.equal((await callCollaboration(c,parent,'team_file_read',{agent_id:'outsider',path:'booking.py'})).status,'failed');
 });
 
 test('dynamic plan pauses before execution, specialist delegates nested work, review can require another correction pass',async t=>{

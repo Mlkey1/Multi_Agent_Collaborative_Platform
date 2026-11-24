@@ -6,7 +6,7 @@
 
 - `src/tools/tool-registry.ts` 为每个工具声明输入 schema、输出形状、所需能力、超时、输出限制、网络意图和审批要求。角色只有在能力满足定义时才能调用工具。
 - `src/tools/tool-service.ts` 校验输入 schema，执行文件、产物、代码和 Docker Git 工具，并记录 `tool_called`/`tool_result` 审计事件。越权和失败调用也会审计，但不会记录输入内容。
-- `src/tools/web-search.ts` 只向固定的 DuckDuckGo 公共 HTML 端点发送查询，并在发送前拒绝疑似 API key、token、密码、Windows/UNC 路径和常见 Unix 本地路径。查询正文不会写入事件日志。
+- `src/tools/web-search.ts` 只向固定的必应公共 HTML 端点发送查询，并在发送前拒绝疑似 API key、token、密码、Windows/UNC 路径和常见 Unix 本地路径。重定向只能留在 bing.com。查询正文不会写入事件日志。
 - `src/isolation/workspace-manager.ts` 为每个角色创建 `input`、`work`、`output`、`temp` 目录，拒绝绝对路径、空路径、NUL 字符和越权目录穿越。
 - `src/isolation/artifact-exchange.ts` 将产物复制到 run 专属交换区，记录并校验 SHA-256，只允许 UTF-8 的 `.md`、`.txt` 和明确开启的自包含 `.html`。默认只有发布者和协调器可读，其他角色必须通过 `shared_with` 明确授权；活动 HTML 元素、远程引用、表单和脚本会被拒绝。
 - `src/isolation/host-process-sandbox.ts` 不经过 shell 执行命令，限制工作目录、超时、输出字节数和环境，并明确报告 `degraded-host-process` 隔离级别。

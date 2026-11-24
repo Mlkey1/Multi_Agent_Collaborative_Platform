@@ -325,11 +325,9 @@ async function loadDetail(force = false) {
       const failures = d.events.filter(e => e.event_type === 'run_failed');
       const panel = node('section', undefined, 'approval failure-panel');
       panel.append(node('h2', ui("本次运行失败")), node('p', uiMessage(failures[failures.length - 1]?.reason || '旧运行未记录具体原因。可检查模型连接后重试。')));
-      if (d.tasks.some(t => t.state === 'failed')) {
-        const retry = node('button', ui("从失败阶段重试"));
-        retry.onclick = async () => { retry.disabled = true; try { await api(`/api/runs/${id}/retry`, {}); detailSignature = ''; await loadRuns(); await loadDetail(true); } catch (error) { notice(error); } finally { retry.disabled = false; } };
-        panel.append(node('p', ui("保留已完成的计划和人类答复，仅重试失败阶段及其后续步骤。")), retry);
-      }
+      const retry = node('button', ui("从失败阶段重试"));
+      retry.onclick = async () => { retry.disabled = true; try { await api(`/api/runs/${id}/retry`, {}); detailSignature = ''; await loadRuns(); await loadDetail(true); } catch (error) { notice(error); } finally { retry.disabled = false; } };
+      panel.append(node('p', ui("保留已完成的计划和人类答复，仅重试失败阶段及其后续步骤。")), retry);
       failurePanel = panel;
     }
     if (d.interrupted) box.append(node('p', ui("服务重启后此运行已中断，请创建新任务。")));

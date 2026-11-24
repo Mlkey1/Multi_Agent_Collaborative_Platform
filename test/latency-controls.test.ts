@@ -15,7 +15,7 @@ const batch=(calls:LlmToolCall[]):LlmResponse=>({...response(''),finish_reason:'
 test('a search batch cannot bypass the six-search limit and later requests omit search tools',async t=>{
   const {root,runtime:c,request}=await fixture(t,'queued');const task=await c.tasks.get(request.taskId);
   await new GlobalTools(root).save(['web_search']);await c.tasks.transition(task.task_id,'running','test');
-  const old=globalThis.fetch;let fetches=0;globalThis.fetch=async()=>{fetches++;return new Response('<a class="result__a" href="https://example.com/article">Evidence</a>');};t.after(()=>{globalThis.fetch=old;});
+  const old=globalThis.fetch;let fetches=0;globalThis.fetch=async()=>{fetches++;return new Response('<li class="b_algo"><h2><a href="https://example.com/article">Evidence</a></h2><p>Snippet</p></li>');};t.after(()=>{globalThis.fetch=old;});
   let round=0;
   const executor=new AgentTools(root,async r=>{
     if(++round===1)return batch(Array.from({length:8},(_,i)=>call('web_search',{query:`evidence ${i}`},String(i))));
