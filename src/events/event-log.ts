@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import type { EventEnvelope, EventType } from "../domain/contracts.js";
 
 export class EventLog {
+  private writeChain: Promise<void> = Promise.resolve();
+
   public constructor(private readonly runsRoot: string) {}
 
   private pathFor(runId: string): string {
@@ -21,8 +23,12 @@ export class EventLog {
       schema_version: 1,
     };
     const path = this.pathFor(event.run_id);
-    await mkdir(dirname(path), { recursive: true });
-    await appendFile(path, `${JSON.stringify(event)}\n`, "utf8");
+    const write = this.writeChain.then(async () => {
+      await mkdir(dirname(path), { recursive: true });
+      await appendFile(path, `${JSON.stringify(event)}\n`, "utf8");
+    });
+    this.writeChain = write.then(() => undefined, () => undefined);
+    await write;
     return event;
   }
 

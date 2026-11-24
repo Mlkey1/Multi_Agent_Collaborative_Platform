@@ -18,6 +18,19 @@ function transport(sequence:Array<() => Response | Promise<Response>>) {
   return {provider,requests};
 }
 
+test('a tool-free reply keeps its text when the model also emits a tool call',async()=>{
+  const {provider}=transport([()=>new Response(JSON.stringify({choices:[{message:{content:'Review complete. All checks passed.',tool_calls:[{id:'extra',type:'function',function:{name:'code_execute',arguments:'{}'}}]},finish_reason:'tool_calls'}]}))]);
+  const response=await provider.complete(request);
+  assert.equal(response.content,'Review complete. All checks passed.');
+  assert.equal(response.tool_calls,undefined);
+  assert.equal(response.finish_reason,'stop');
+});
+
+test('a tool-free reply with only a tool call is still rejected',async()=>{
+  const {provider}=transport([()=>new Response(JSON.stringify({choices:[{message:{content:null,tool_calls:[{id:'extra',type:'function',function:{name:'code_execute',arguments:'{}'}}]},finish_reason:'tool_calls'}]}))]);
+  await assert.rejects(()=>provider.complete(request),(error:unknown)=>error instanceof ProviderResponseError&&error.code==='tool_calls');
+});
+
 test('HTML HTTP 500 recovers without losing its status or treating it as a bad URL',async()=>{
   const {provider,requests}=transport([()=>new Response('<html>Gateway error</html>',{status:500}),()=>answer()]);
   const response=await provider.complete(request);

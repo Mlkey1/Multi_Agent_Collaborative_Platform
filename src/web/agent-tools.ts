@@ -94,7 +94,10 @@ export class AgentTools {
   private async finish(c:PhaseTwoRuntime, task:TaskRecord, messages:LlmMessage[]):Promise<LlmResponse> {
     this.finishing=true;
     const response=await this.completeOutput(c,task,{model:this.model,max_tokens:1536,messages:[...messages,{role:'system',content:'本次工具预算已耗尽或工具参数连续生成失败，这是不带工具的一次收尾请求。只返回简短状态总结（最多800字），列出已保存文件和未完成事项。不要生成完整长文、整份代码或HTML，不要声称文件已保存。只根据实际结果总结，明确哪些外部操作没有执行；只有必须继续执行工具时才用 [[ASK_HUMAN]] 请求人类处理。不得编造操作成功。'}]});
-    if(response.tool_calls?.length)throw this.limitError();
+    if(response.tool_calls?.length){
+      if(response.content.trim())return this.checkedResponse(c,task,{...response,tool_calls:undefined,finish_reason:'stop'});
+      throw this.limitError();
+    }
     return this.checkedResponse(c,task,response);
   }
   private async checkedResponse(c:PhaseTwoRuntime,task:TaskRecord,response:LlmResponse):Promise<LlmResponse> {

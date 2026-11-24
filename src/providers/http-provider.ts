@@ -110,7 +110,10 @@ export class HttpChatProvider implements LlmProvider {
       else if (Array.isArray(rawContent)) content = rawContent.filter(part => part && (part.type === 'text' || part.type === 'output_text') && typeof part.text === 'string').map(part => part.text).join('\n');
       if (finish === 'content_filter' || message?.refusal) throw new ProviderResponseError('filtered', diagnostics);
       let toolCalls:LlmToolCall[]|undefined;
-      if (diagnostics.tool_calls_count || finish === 'tool_calls' || finish === 'function_call') {
+      const unsolicitedTools = !request.tools?.length && (diagnostics.tool_calls_count > 0 || finish === 'tool_calls' || finish === 'function_call');
+      if (unsolicitedTools && content.trim()) {
+        // A tool-free wrap-up can keep its text. The extra tool call is not executed.
+      } else if (diagnostics.tool_calls_count || finish === 'tool_calls' || finish === 'function_call') {
         if (!request.tools?.length || !Array.isArray(message?.tool_calls) || !message.tool_calls.length || message.tool_calls.length > 16) throw new ProviderResponseError('tool_calls', diagnostics);
         const seen = new Set<string>();
         toolCalls = message.tool_calls.map((call:unknown) => {
