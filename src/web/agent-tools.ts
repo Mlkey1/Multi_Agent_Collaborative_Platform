@@ -1,3 +1,4 @@
+import { executionFailures } from './execution-evidence.js';
 import { observeRequest } from '../providers/provider.js';
 import { COLLABORATION_TOOLS, collaborationDefinitions, callCollaboration } from './collaboration-tools.js';
 import { GlobalTools, DEFAULT_LIMITS, type ToolLimits } from './global-tools.js';
@@ -76,11 +77,12 @@ export class AgentTools {
       const response = await this.completeOutput(c,task,{model:this.model,messages, max_tokens:4096,...(availableDefinitions.length?{tools:availableDefinitions}:{})});
       if (!response.tool_calls?.length) {
         const checked = await this.checkedResponse(c,task,response);
-        if (checked.execution_failure && validationNudges < 1 && allowedNames.includes('code_test') && used < this.limits.max_calls) {
+        if (checked.execution_failure && validationNudges < 1 && (allowedNames.includes('code_test') || allowedNames.includes('task_review')) && used < this.limits.max_calls) {
           validationNudges++;
           const last = (await this.traces(c.status().run_id)).filter(t => t.task_id === task.task_id && t.name === 'code_test').at(-1);
           const stderr = typeof (last?.output as {stderr?: unknown} | undefined)?.stderr === 'string' ? (last!.output as {stderr:string}).stderr.slice(0, 500) : '';
-          messages.push({ role: 'user', content: `最近一次 code_test 失败，不能结束本阶段。${stderr ? `错误输出：${stderr} ` : ''}code_execute 的成功不能抵消它。请只再调用一次 code_test：command 只填程序名，参数放入 args，不要填 cwd。代码都在 work/ 下，脚本参数不要再加 work/。选择一条退出码为 0 的命令；程序以非 0 退出时，这次测试仍算失败。成功后再写文本总结。` });
+          messages.push({role:'user',content:'验收未通过：'+checked.execution_failure+'。请使用实际工具补齐证据。审查任务必须调用 task_review；需要修改时指定原任务和修改要求，不要只写建议。'});
+          if (last) messages.push({ role: 'user', content: `最近一次 code_test 失败或执行证据不足，不能结束本阶段。${stderr ? `错误输出：${stderr} ` : ''}code_execute 的成功不能抵消它。请只再调用一次 code_test：command 只填程序名，参数放入 args，不要填 cwd。代码都在 work/ 下，脚本参数不要再加 work/。选择一条退出码为 0 的命令；程序以非 0 退出时，这次测试仍算失败。成功后再写文本总结。` });
           continue;
         }
         return checked;
@@ -116,7 +118,15 @@ export class AgentTools {
   private async checkedResponse(c:PhaseTwoRuntime,task:TaskRecord,response:LlmResponse):Promise<LlmResponse> {
     const traces=(await this.traces(c.status().run_id)).filter(t=>t.task_id===task.task_id);
     const lastTest=traces.filter(t=>t.name==='code_test').at(-1);
-    if(!lastTest || ['ok','cached'].includes(lastTest.status))return response;
+    if (/\[\[ASK_HUMAN\]\]/i.test(response.content)) return response;
+    if (task.kind === 'review') {
+      const review = (await c.tasks.get(task.task_id)).review;
+      if (!review || review.decision === 'unverified') return {...response,execution_failure:'审查没有可验证的通过结果或真实返工记录。请调用 task_review。'};
+      if (review.decision === 'changes_required') return response;
+    }
+    const failures = await executionFailures(this.root,c.status().run_id,task,traces);
+    if (!failures.length) return response;
+    if (!lastTest || ['ok','cached'].includes(lastTest.status)) return {...response,execution_failure:failures.join('; ')};
     const files=[...new Set(traces.filter(t=>t.status==='ok'&&['file_write','code_write','file_append','code_append'].includes(t.name)).map(t=>String((t.input as {path?:string})?.path||'')).filter(Boolean))];
     return {...response,execution_failure:'实际 code_test 失败，未将任务或语法验证记为成功。',content:`Validation did not pass. The latest code_test failed; successful testing or syntax validation has not been established.\n\n${files.length?'Files actually saved: '+files.join(', ')+'.':'No successful file write was recorded.'}\n\nThe task remains incomplete. Inspect the test output and working directory before retrying.`};
   }

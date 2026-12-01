@@ -20,6 +20,7 @@ test('team workflow continues long text through all stages while retaining human
   const learning=new LearningProvider();let work=0;let delegated=false;
   const complete=async(r:LlmRequest)=>{
     if(r.messages[0].content.includes(DISTILL_PROTOCOL)||r.messages[0].content.includes(REVIEW_PROTOCOL))return learning.complete(r);
+    if(r.messages[0].content.includes('agent_id=reviewer'))return learning.complete(r);
     if(!delegated){delegated=true;return learning.complete(r);}
     if(++work===1)return response('Plan first half. ',true);
     if(work===2)return response('Plan completed.');

@@ -45,6 +45,8 @@ export class PhaseTwoRuntime {
     this.harness = new RunHarness(rootDir);
   }
 
+  public get rootDirectory(): string { return this.rootDir; }
+
   public static async open(rootDir: string, runId: string): Promise<PhaseTwoRuntime> {
     if (!/^[0-9a-f-]{36}$/i.test(runId)) throw new Error("invalid run id");
     const path = join(rootDir, "runs", runId, "state.json");

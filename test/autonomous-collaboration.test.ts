@@ -56,9 +56,16 @@ test('dynamic plan pauses before execution, specialist delegates nested work, re
     if(current.includes('当前任务：[AUTONOMOUS_PLAN]'))return provider.complete(request);
     const owner=system.match(/agent_id=([^）]+)/)?.[1];
     if(!request.messages.some(m=>m.role==='tool')&&((owner==='researcher'&&!nested)||(owner==='reviewer'&&!correction))){
-      if(owner==='researcher')nested=true;else correction=true;
-      return {...response('Delegating required work'),finish_reason:'tool_call',tool_calls:[{id:`delegate-${owner}`,type:'function',function:{name:'task_delegate',arguments:JSON.stringify({title:owner==='reviewer'?'Correction':'Nested analysis',description:'Provide verifiable text evidence',owner_id:'builder',acceptance_criteria:'Evidence is supplied'})}}]};
+      if(owner==='reviewer') {
+        correction=true;
+        const c=await PhaseTwoRuntime.open(root,run.run_id);
+        const target=(await c.tasks.list()).find(t=>t.owner_id==='builder'&&t.kind==='execution'&&t.state==='completed')!;
+        return {...response('Concrete correction required'),finish_reason:'tool_call',tool_calls:[{id:'review-changes',type:'function',function:{name:'task_review',arguments:JSON.stringify({decision:'changes_required',reason:'Evidence needs a correction.',evidence_ids:[],correction_task_ids:[target.task_id],correction_instructions:['Provide verifiable corrected text evidence.']})}}]};
+      }
+      nested=true;
+      return {...response('Delegating required work'),finish_reason:'tool_call',tool_calls:[{id:`delegate-${owner}`,type:'function',function:{name:'task_delegate',arguments:JSON.stringify({title:'Nested analysis',description:'Provide verifiable text evidence',owner_id:'builder',acceptance_criteria:'Evidence is supplied'})}}]};
     }
+    if(owner==='reviewer')return provider.complete(request);
     return response('# Evidence-backed report\nActual work summary.');
   };
   const workflow=new TeamWorkflow(root,complete,'test');await workflow.initialize(run.run_id);

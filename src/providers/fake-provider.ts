@@ -7,6 +7,18 @@ export class DeterministicFakeProvider implements LlmProvider {
   public async complete(request: LlmRequest): Promise<LlmResponse> {
     const last = [...request.messages].reverse().find((message) => message.role === "user")?.content ?? "";
     const system = request.messages.find((message) => message.role === "system")?.content ?? "";
+    const taskMessage = request.messages.find(m=>m.role==='user' && m.content.includes('实际任务图：'))?.content ?? '';
+    const taskId = taskMessage.match(/当前任务 ID：([^\n]+)/)?.[1];
+    const graph = taskMessage.match(/实际任务图：([^\n]+)/)?.[1];
+    if (graph && taskId && JSON.parse(graph).find((t:{task_id:string;kind?:string})=>t.task_id===taskId)?.kind==='review' && request.tools?.some(t=>(t as {function?:{name?:string}}).function?.name==='task_review')) {
+      const called=(name:string)=>request.messages.some(m=>m.tool_calls?.some(t=>t.function.name===name));
+      const tool=(name:string,input:unknown):LlmResponse=>({provider:'fake',model:request.model,content:'Offline review fixture; not a real quality claim.',finish_reason:'tool_call',tool_calls:[{id:'fake-review-'+name,type:'function',function:{name,arguments:JSON.stringify(input)}}]});
+      if (!called('task_list')) return tool('task_list',{});
+      if (!called('task_review')) {
+        const artifacts=request.messages.filter(m=>m.role==='tool').flatMap(m=>{try{return JSON.parse(m.content).output?.artifacts ?? []}catch{return []}});
+        return tool('task_review',{decision:'passed',reason:'Fixture review of actual saved text; not evidence of real-world quality.',evidence_ids:artifacts.slice(-1).map((a:{artifact_id:string})=>a.artifact_id),correction_task_ids:[],correction_instructions:[]});
+      }
+    }
     let content = "FAKE_PROVIDER_RESPONSE: " + last.trim();
     if(request.messages.some(m=>m.role==='user'&&m.content.includes('当前任务：[AUTONOMOUS_PLAN]')) && request.tools?.some(t=>(t as {function?:{name?:string}}).function?.name==='task_delegate') && !request.messages.some(m=>m.role==='tool')) {
       return {provider:'fake',model:request.model,content:'Infrastructure fixture only: creating sample delegated tasks.',finish_reason:'tool_call',tool_calls:['researcher','builder'].map((owner,index)=>({id:`fake-delegate-${index}`,type:'function' as const,function:{name:'task_delegate',arguments:JSON.stringify({title:`Fake ${owner} task`,description:'Produce a text report for the fixture objective.',owner_id:owner,acceptance_criteria:'Text evidence is available; this fixture does not establish real task quality.'})}}))};

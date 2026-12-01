@@ -34,6 +34,7 @@ export type EventType =
   | "run_started"
   | "run_paused"
   | "run_resumed"
+  | "task_reviewed"
   | "task_created"
   | "task_assigned"
   | "task_state_changed"
@@ -125,7 +126,14 @@ export interface MessageEnvelope {
   metadata: Record<string, unknown>;
 }
 
+export interface TaskVerification { required_files: string[]; required_tools: string[]; }
+export interface TaskReview { request_sha256: string; decision: 'passed' | 'changes_required' | 'unverified'; reason: string; evidence_ids: string[]; correction_task_ids: string[]; }
+
 export interface TaskRecord {
+  verification?: TaskVerification;
+  replaces_task_id?: string;
+  correction_of_task_id?: string;
+  review?: TaskReview;
   kind?: "planning" | "execution" | "review";
   acceptance_criteria?: string;
   task_id: string;
@@ -144,6 +152,9 @@ export interface TaskRecord {
 }
 
 export interface CreateTaskInput {
+  verification?: TaskVerification;
+  replaces_task_id?: string;
+  correction_of_task_id?: string;
   kind?: "planning" | "execution" | "review";
   acceptance_criteria?: string;
   parent_task_id?: string | null;

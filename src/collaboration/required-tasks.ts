@@ -1,10 +1,15 @@
 import type { TaskRecord } from "../domain/contracts.js";
 
-/** Open or failed required work still blocks acceptance. A cancelled required task blocks only when no later required task has completed. */
+/** Only an explicit, required replacement can satisfy cancelled work. Titles and timestamps are not evidence. */
+export function taskSatisfied(tasks: TaskRecord[], id: string, seen = new Set<string>()): boolean {
+  if (seen.has(id)) return false;
+  const task = tasks.find(t => t.task_id === id);
+  if (!task) return false;
+  if (task.state === 'completed') return true;
+  if (task.state !== 'cancelled') return false;
+  const next = new Set(seen); next.add(id);
+  return tasks.some(t => t.required && t.replaces_task_id === id && taskSatisfied(tasks, t.task_id, next));
+}
 export function blockingRequiredTasks(tasks: TaskRecord[]): TaskRecord[] {
-  return tasks.filter(task => {
-    if (!task.required || task.state === "completed") return false;
-    if (task.state !== "cancelled") return true;
-    return !tasks.some(other => other.task_id !== task.task_id && other.required && other.state === "completed" && other.created_at > task.created_at);
-  });
+  return tasks.filter(t => t.required && !taskSatisfied(tasks, t.task_id));
 }
