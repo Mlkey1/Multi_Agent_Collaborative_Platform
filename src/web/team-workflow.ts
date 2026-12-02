@@ -8,6 +8,7 @@ import type { RoleDefinition, TaskRecord } from '../domain/contracts.js';
 import type { LlmRequest, LlmResponse } from '../providers/provider.js';
 import { PhaseTwoRuntime } from '../collaboration/phase-two-runtime.js';
 import { blockingRequiredTasks } from '../collaboration/required-tasks.js';
+import { readyTasks } from '../collaboration/task-graph.js';
 import { ExecutionError, executionFailure } from './execution-error.js';
 import { DEFAULT_ROLES } from '../config/runtime-config.js';
 
@@ -55,6 +56,8 @@ export function isPlanApprovalPrompt(question: string): boolean {
   return remainder.length === 0;
 }
 
+const PLAN_FEEDBACK_REASON = '请阅读上述计划，回答其中的问题并提供反馈。确认后团队才开始执行。';
+
 export class TeamWorkflow {
   public constructor(private readonly root: string, private readonly complete: (request: LlmRequest) => Promise<LlmResponse>, private readonly model: string) {}
 
@@ -79,6 +82,19 @@ export class TeamWorkflow {
     };
     const flushLearning = () => Promise.all(pendingLearning);
     try {
+      const approvals = await c.approvals.list();
+      if (approvals.some(a => a.state === 'pending')) return;
+      const planApproval = approvals.filter(a => a.action === 'plan_feedback' && a.task_id === null).at(-1);
+      if (planApproval?.state !== 'approved') {
+        // A crash can save the completed plan before its approval request.
+        // Earlier, task-bound clarification replies do not approve the plan.
+        const completedPlan = (await c.tasks.list()).find(task => task.kind === 'planning' && task.state === 'completed');
+        if (completedPlan) {
+          await c.requestApproval({ requester_id: 'coordinator', action: 'plan_feedback', reason: PLAN_FEEDBACK_REASON });
+          await c.generateReport();
+          return;
+        }
+      }
       while (true) {
         if ((await c.approvals.list()).some(a => a.state === 'pending')) return;
         let task = (await c.tasks.ready())[0];
@@ -120,7 +136,7 @@ export class TeamWorkflow {
             if(task.kind==='planning' && !question && !executionReady)throw new ExecutionError('计划未创建实际子任务。请重试并调用 task_delegate；文字分工不会算作已委派。');
             const needsClarification = task.kind === 'planning' && Boolean(question) && !(executionReady && question && isPlanApprovalPrompt(question));
             if(!needsClarification){await c.tasks.transition(task.task_id, 'completed', 'web');remember(task);}
-            await c.requestApproval({ requester_id: role.agent_id, ...(needsClarification?{task_id:task.task_id}:{}), action: 'plan_feedback', reason: question ?? '请阅读上述计划，回答其中的问题并提供反馈。确认后团队才开始执行。' });
+            await c.requestApproval({ requester_id: role.agent_id, ...(needsClarification?{task_id:task.task_id}:{}), action: 'plan_feedback', reason: question ?? PLAN_FEEDBACK_REASON });
             await flushLearning();
             await c.generateReport();
             return;
@@ -156,12 +172,19 @@ export class TeamWorkflow {
     }
   }
 
-  public async retry(runId:string):Promise<void> {
+  public async retry(runId: string): Promise<void> {
     const c = await PhaseTwoRuntime.open(this.root, runId);
-    if (c.status().state !== 'failed') throw new Error('仅失败的运行可以重试');
+    if (c.status().state !== 'failed') throw new ExecutionError('仅失败的运行可以重试。');
+    if ((await c.approvals.list()).some(a => a.state === 'pending')) {
+      throw new ExecutionError('此运行还有待处理的审批或反馈，请先处理再重试。');
+    }
     const tasks = await c.tasks.list();
-    const failed = tasks.filter(t => t.state === 'failed');
-    if ((await c.approvals.list()).some(a => a.state === 'pending') || (!failed.length && blockingRequiredTasks(tasks).length)) throw new Error('当前运行不支持直接重试');
+    if (!tasks.length) throw new ExecutionError('此运行没有已保存的任务，无法从原进度继续。');
+    const failed = tasks.filter(task => task.state === 'failed');
+    const afterRequeue = tasks.map(task => task.state === 'failed' ? { ...task, state: 'queued' as const } : task);
+    if (!readyTasks(afterRequeue).length && blockingRequiredTasks(afterRequeue).length) {
+      throw new ExecutionError('没有可执行的子任务。请检查未完成的依赖或已取消的必需任务。');
+    }
     for (const task of failed) await c.tasks.transition(task.task_id, 'queued', 'human', '人类请求从失败阶段重试');
     await c.retryFailedRun();
   }

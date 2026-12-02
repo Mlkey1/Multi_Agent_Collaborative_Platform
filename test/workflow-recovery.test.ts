@@ -1,3 +1,4 @@
+import { WorkspaceManager } from '../src/isolation/workspace-manager.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { writeFile,readFile } from 'node:fs/promises';
@@ -55,4 +56,105 @@ test('direct chat keeps exhausted partial text failed, then resumes that text on
   truncated=false;await new TeamWorkflow(root,complete,'test').retry(run.run_id);await new DirectWorkflow(root,complete,'test').drive(run.run_id);
   c=await PhaseTwoRuntime.open(root,run.run_id);assert.equal(c.status().state,'completed');
   assert.equal((await c.messages.read()).filter(m=>m.sender_id==='builder').at(-1)?.content,'part part part done');
+});
+
+async function recoveryHandoff(t: Parameters<typeof rootFor>[0]) {
+  const root = await rootFor(t);
+  const first = new PhaseOneRuntime(root, new PinnedPiAdapter(join(root, 'runs', 'pi')));
+  const run = await first.createRun({
+    team_id: 'recovery-handoff', scenario_id: 'web-team', objective: 'Write a report', roles: DEFAULT_ROLES,
+  });
+  t.after(() => first.close(run));
+  const learning = new LearningProvider();
+  const workflow = new TeamWorkflow(root, request => learning.complete(request), 'test');
+  await workflow.initialize(run.run_id);
+  const c = await PhaseTwoRuntime.open(root, run.run_id);
+  const [plan] = await c.tasks.list();
+  await c.tasks.transition(plan.task_id, 'running', 'scheduler');
+  const clarification = await c.requestApproval({
+    requester_id: 'coordinator', action: 'plan_feedback', task_id: plan.task_id, reason: 'What should the report cover?',
+  });
+  await workflow.feedback(run.run_id, clarification.approval_id, 'Cover the meeting room booking rules.');
+  const resumed = await PhaseTwoRuntime.open(root, run.run_id);
+  await resumed.tasks.transition(plan.task_id, 'running', 'scheduler');
+  await resumed.tasks.transition(plan.task_id, 'completed', 'scheduler');
+  return { c: resumed, plan, run, workflow, learning };
+}
+
+test('retry after the approved plan resumes queued work in place without repeating the plan', async t => {
+  const { c, plan, run, workflow, learning } = await recoveryHandoff(t);
+  const work = await c.createTask({
+    kind: 'execution', title: 'Write report', description: 'Describe the booking rules',
+    owner_id: 'researcher', dependencies: [plan.task_id],
+  }, 'coordinator');
+  const approval = await c.requestApproval({
+    requester_id: 'coordinator', action: 'plan_feedback', reason: 'Approve the proposed report.',
+  });
+  await workflow.feedback(run.run_id, approval.approval_id, 'I approve this plan.');
+  const current = await PhaseTwoRuntime.open(c.rootDirectory, run.run_id);
+  await current.failRun('web', 'fixture: stopped before starting queued work');
+  const messages = await current.messages.read();
+  const approved = await current.approvals.list();
+  const files = new WorkspaceManager(c.rootDirectory, run.run_id);
+  await files.write('coordinator', 'work/notes.md', 'Keep these notes.');
+
+  await workflow.retry(run.run_id);
+  const retry = await PhaseTwoRuntime.open(c.rootDirectory, run.run_id);
+  assert.equal(retry.status().state, 'running');
+  assert.deepEqual(await retry.tasks.ready(), await current.tasks.ready());
+  assert.deepEqual(await retry.messages.read(), messages);
+  assert.deepEqual(await retry.approvals.list(), approved);
+  await workflow.drive(run.run_id);
+
+  const finished = await PhaseTwoRuntime.open(c.rootDirectory, run.run_id);
+  assert.equal((await finished.tasks.get(work.task_id)).state, 'completed');
+  assert.equal(await files.read('coordinator', 'work/notes.md'), 'Keep these notes.');
+  assert.deepEqual((await finished.tasks.list()).filter(task => task.kind === 'planning' || task.kind === 'execution').map(task => task.task_id), [plan.task_id, work.task_id]);
+  assert.ok(!learning.requests.some(request => request.messages[0].content.includes('agent_id=coordinator')));
+  assert.equal((await finished.approvals.list()).find(item => item.state === 'pending')?.action, 'accept_output');
+});
+
+test('retry restores missing plan approval without treating earlier clarification as permission', async t => {
+  const { c, plan, run, workflow, learning } = await recoveryHandoff(t);
+  const work = await c.createTask({
+    kind: 'execution', title: 'Write report', description: 'Describe the booking rules',
+    owner_id: 'researcher', dependencies: [plan.task_id],
+  }, 'coordinator');
+  await c.failRun('web', 'fixture: stopped before saving the plan approval');
+  await workflow.retry(run.run_id);
+  await workflow.drive(run.run_id);
+
+  const waiting = await PhaseTwoRuntime.open(c.rootDirectory, run.run_id);
+  assert.equal(waiting.status().state, 'paused');
+  assert.equal((await waiting.tasks.get(work.task_id)).state, 'queued');
+  assert.equal(learning.requests.length, 0);
+  const approval = (await waiting.approvals.list()).find(item => item.state === 'pending');
+  assert.equal(approval?.action, 'plan_feedback');
+  assert.equal(approval?.task_id, null);
+  await workflow.feedback(run.run_id, approval!.approval_id, 'I approve this plan.');
+  await workflow.drive(run.run_id);
+  assert.equal((await waiting.tasks.get(work.task_id)).state, 'completed');
+  assert.equal((await waiting.tasks.list()).filter(task => task.kind === 'execution').length, 1);
+});
+
+test('retry reports pending approvals and blocked dependencies without requeueing failed work', async t => {
+  const { c, plan, run, workflow } = await recoveryHandoff(t);
+  const cancelled = await c.createTask({ title: 'Required inputs', description: 'Collect inputs', owner_id: 'researcher' }, 'coordinator');
+  await c.tasks.transition(cancelled.task_id, 'cancelled', 'coordinator');
+  const blocked = await c.createTask({
+    kind: 'execution', title: 'Write report', description: 'Describe the booking rules',
+    owner_id: 'researcher', dependencies: [plan.task_id, cancelled.task_id],
+  }, 'coordinator');
+  await c.tasks.transition(blocked.task_id, 'running', 'scheduler');
+  await c.tasks.transition(blocked.task_id, 'failed', 'scheduler');
+  const approval = await c.requestApproval({
+    requester_id: 'coordinator', action: 'plan_feedback', reason: 'Approve the proposed report.',
+  });
+  await c.failRun('web', 'fixture: blocked work');
+  await assert.rejects(workflow.retry(run.run_id), /待处理的审批或反馈/);
+  await workflow.feedback(run.run_id, approval.approval_id, 'I approve this plan.');
+  await assert.rejects(workflow.retry(run.run_id), /没有可执行的子任务/);
+  const blockedRun = await PhaseTwoRuntime.open(c.rootDirectory, run.run_id);
+  assert.equal(blockedRun.status().state, 'failed');
+  assert.equal((await blockedRun.tasks.get(blocked.task_id)).state, 'failed');
 });

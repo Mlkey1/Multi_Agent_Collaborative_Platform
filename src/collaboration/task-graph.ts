@@ -17,6 +17,10 @@ const transitions: Record<TaskState, readonly TaskState[]> = {
   cancelled: [],
 };
 
+export function readyTasks(tasks: TaskRecord[]): TaskRecord[] {
+  return tasks.filter(task => task.state === 'queued' && task.dependencies.every(id => taskSatisfied(tasks, id)));
+}
+
 /** Persisted task graph and state-transition authority for one run. */
 export class TaskGraph {
   private readonly path: string;
@@ -145,8 +149,7 @@ export class TaskGraph {
   }
 
   public async ready(): Promise<TaskRecord[]> {
-    const tasks = await this.list();
-    return tasks.filter((task) => task.state === "queued" && task.dependencies.every((id) => taskSatisfied(tasks, id)));
+    return readyTasks(await this.list());
   }
 
   public async recordReview(taskId: string, review: TaskReview, actorId: string): Promise<void> {

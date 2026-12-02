@@ -10,7 +10,7 @@ import { learnTask, reviewRunLearning, learnRejection } from './learning.js';
 import { MemoryManager } from '../memory/memory-store.js';
 import { writeJsonSnapshot } from '../storage/atomic-json.js';
 import { ProviderResponseError, ProviderTransportError, diagnosticSummary } from '../providers/response-diagnostics.js';
-import { executionFailure } from './execution-error.js';
+import { ExecutionError, executionFailure } from './execution-error.js';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -260,7 +260,11 @@ const server = createServer(async (req, res) => {
         if (active.size || creating || configuring || chatRequests || memorySyncing || toolsUpdating || approving.has(match[1])) return json(res, 409, {error:'有运行正在更新，请稍后重试。'});
         active.add(match[1]);
         try { await workflowForConnection().retry(match[1]); }
-        catch { active.delete(match[1]); return json(res, 409, {error:'当前运行没有可重试的失败任务。'}); }
+        catch (error) {
+          active.delete(match[1]);
+          const reason = error instanceof ExecutionError ? error.message : '无法恢复运行，请稍后重试。';
+          return json(res, 409, { error: reason });
+        }
         void runTeam(match[1]).catch(() => active.delete(match[1]));
         return json(res, 202, {ok:true});
       }
