@@ -48,7 +48,6 @@ export async function runDataset(root:string,dataset:Dataset,roles:RoleDefinitio
   const save=async()=>{report.updated_at=new Date().toISOString();await writeJsonSnapshot(join(folder,'summary.json'),report);await writeFile(join(folder,'report.md'),datasetMarkdown(report),'utf8');};
   for(const item of dataset.cases){
     let record=report.cases.find(c=>c.id===item.id);
-    if(record?.evaluation || record?.state==='failed' || record?.state==='cancelled')continue;
     if(!record){
       const memory=item.memory??'enabled';
       const run=await runtime.createRun({team_id:`evaluation-${id}-${memory}`,scenario_id:'web-team',objective:item.objective,roles});
@@ -56,19 +55,26 @@ export async function runDataset(root:string,dataset:Dataset,roles:RoleDefinitio
       await writeJsonSnapshot(join(root,'runs',run.run_id,'run-policy.json'),{memory_enabled:memory==='enabled',batch_id:id,dataset_case:item.id});
       await save();
     }
+    let c: PhaseTwoRuntime | undefined;
     try{
-      await workflow.initialize(record.run_id);
-      let c=await PhaseTwoRuntime.open(root,record.run_id);
-      const interrupted=(await c.tasks.list()).filter(t=>t.state==='running');
-      if(c.status().state==='running' && interrupted.length){
-        for(const task of interrupted)await c.tasks.transition(task.task_id,'failed','harness','Interrupted execution; inspect checkpoints before retrying.');
-        await c.failRun('harness','Benchmark interrupted during a task; uncertain operations were not replayed.');
-      }
-      if(c.status().state==='running')await workflow.drive(record.run_id);
       c=await PhaseTwoRuntime.open(root,record.run_id);
+      // A case marked failed in the batch may have been retried in the team workspace.
+      if(c.status().state==='completed' && record.state==='completed' && record.evaluation)continue;
+      delete record.evaluation;
+      if(c.status().state==='running'){
+        await workflow.initialize(record.run_id);
+        const interrupted=(await c.tasks.list()).filter(t=>t.state==='running');
+        if(interrupted.length){
+          for(const task of interrupted)await c.tasks.transition(task.task_id,'failed','harness','Interrupted execution; inspect checkpoints before retrying.');
+          await c.failRun('harness','Benchmark interrupted during a task; uncertain operations were not replayed.');
+        }else{
+          await workflow.drive(record.run_id);
+          c=await PhaseTwoRuntime.open(root,record.run_id);
+        }
+      }
       // Only the exact plan response authored in the dataset is pre-authorized.
       const plan=(await c.approvals.list()).find(a=>a.state==='pending'&&a.action==='plan_feedback');
-      if(plan&&!record.plan_response_used&&item.plan_feedback?.trim()){
+      if(c.status().state==='paused' && plan && !record.plan_response_used && item.plan_feedback?.trim()){
         record.plan_response_used=true;await save();
         await workflow.feedback(record.run_id,plan.approval_id,item.plan_feedback);
         await workflow.drive(record.run_id);c=await PhaseTwoRuntime.open(root,record.run_id);
@@ -80,10 +86,12 @@ export async function runDataset(root:string,dataset:Dataset,roles:RoleDefinitio
       record.memory_saved=events.filter(e=>e.event_type==='memory_update_reviewed' && e.payload.decision==='approved').length;
       record.failures=metrics.tool_failure_count;
       if(record.state==='failed')record.error=String(events.filter(e=>e.event_type==='run_failed').at(-1)?.payload.reason??'Run failed');
+      else delete record.error;
       if(c.status().state==='completed')record.evaluation=await evaluateRun(root,record.run_id,complete,model,item.acceptance_criteria,item.file_assertions);
       await c.generateReport();
     }catch(error){record.state='failed';record.error=error instanceof Error?error.message:String(error);}
-    finally {const c=await PhaseTwoRuntime.open(root,record.run_id);await runtime.close(c.status());await save();}
+    finally {if(c)await runtime.close(c.status());}
+    await save();
     if(record.state==='paused'||record.state==='running')break; // Human/tool gates remain visible in the normal UI.
   }
   report.complete=report.cases.length===dataset.cases.length&&report.cases.every(c=>['completed','failed','cancelled'].includes(c.state));

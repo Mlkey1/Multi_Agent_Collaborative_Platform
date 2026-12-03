@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { join } from 'node:path';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, symlink, writeFile } from 'node:fs/promises';
 import { rootFor, LearningProvider } from './helpers/task-experience-fixtures.js';
 import { DEFAULT_ROLES } from '../src/config/runtime-config.js';
 import { PhaseOneRuntime } from '../src/runtime/phase-one-runtime.js';
 import { PhaseTwoRuntime } from '../src/collaboration/phase-two-runtime.js';
 import { PinnedPiAdapter } from '../src/pi_adapter/pi-adapter.js';
-import { evaluateRun } from '../src/harness/evaluate-run.js';
+import { EVALUATION_PROTOCOL, evaluateRun } from '../src/harness/evaluate-run.js';
+import { TeamWorkflow } from '../src/web/team-workflow.js';
 import { runDataset, validateDataset } from '../src/harness/dataset-runner.js';
 import type { LlmRequest,LlmResponse } from '../src/providers/provider.js';
 import { generatedFiles, generatedFile } from '../src/web/generated-files.js';
@@ -43,9 +44,21 @@ test('generated downloads include root-level files, preserve source text and rej
   assert.deepEqual(await generatedFile(root,run.run_id,'builder','work/index.html'),{filename:'index.html.txt',content:'<h1>Hello</h1>'});
   await assert.rejects(generatedFile(root,run.run_id,'builder','input/private.md'));
   await assert.rejects(generatedFile(root,run.run_id,'builder','work/../../state.json'));
-  const {symlink}=await import('node:fs/promises');await symlink(join(root,'runs',run.run_id,'state.json'),join(root,'workspaces',run.run_id,'builder','work','leak.txt'));
-  assert.ok(!(await generatedFiles(root,run.run_id,['builder'])).some(f=>f.path==='work/leak.txt'));
-  await assert.rejects(generatedFile(root,run.run_id,'builder','work/leak.txt'));
+  const privateDirectory = join(root, 'runs', run.run_id);
+  const linkPath = 'work/leak.txt';
+  const link = join(root, 'workspaces', run.run_id, 'builder', linkPath);
+  let downloadPath = linkPath;
+  try {
+    await symlink(join(privateDirectory, 'state.json'), link, 'file');
+  } catch (error) {
+    if (process.platform !== 'win32' || (error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
+    // Windows can deny file symlinks to normal users. A junction still tests a real path redirect.
+    await symlink(privateDirectory, link, 'junction');
+    downloadPath += '/state.json';
+  }
+  const linkedFiles = await generatedFiles(root, run.run_id, ['builder']);
+  assert.ok(!linkedFiles.some(file => file.path === linkPath || file.path.startsWith(linkPath + '/')));
+  await assert.rejects(generatedFile(root, run.run_id, 'builder', downloadPath), /symlink\/reparse point denied/);
 });
 
 test('resumable dataset execution preserves human acceptance gates and memory-disabled controls',async t=>{
@@ -67,4 +80,64 @@ test('dataset rejects duplicate IDs and invalid assertion content',()=>{
   const item={id:'a',objective:'A',acceptance_criteria:['A']};
   assert.throws(()=>validateDataset({name:'Invalid',cases:[item,item]}),/Invalid/);
   assert.throws(()=>validateDataset({name:'Invalid',cases:[{...item,file_assertions:[{agent:'builder',path:'a.md',includes:[12]}]}]}),/Invalid file/);
+});
+
+test('resumed batches refresh recovered cases in place and retain unresolved failures', async t => {
+  const root = await rootFor(t);
+  const provider = new LearningProvider('task-error');
+  const model = 'fake-model';
+  const complete = (request: LlmRequest) => provider.complete(request);
+  const dataset = {
+    name: 'Recovery fixture',
+    cases: ['recovered', 'still-failed'].map(id => ({
+      id, objective: 'Produce a short report', acceptance_criteria: ['A standalone report exists'], memory: 'disabled' as const,
+    })),
+  };
+  const benchmark = (batchId?: string) => runDataset(root, dataset, DEFAULT_ROLES, complete, model, 'fake', batchId);
+  const first = await benchmark();
+  const [failed, unresolved] = first.cases;
+  assert.equal(first.complete, true);
+  assert.equal(failed.state, 'failed');
+  assert.ok(failed.error);
+  assert.equal(unresolved.state, 'failed');
+
+  provider.mode = 'normal';
+  const workflow = new TeamWorkflow(root, complete, model);
+  await workflow.retry(failed.run_id);
+  await workflow.drive(failed.run_id);
+  const planned = await PhaseTwoRuntime.open(root, failed.run_id);
+  const plan = (await planned.approvals.list()).find(a => a.state === 'pending' && a.action === 'plan_feedback');
+  assert.ok(plan);
+  await workflow.feedback(failed.run_id, plan.approval_id, 'Fixture operator approves this plan.');
+  await workflow.drive(failed.run_id);
+
+  const waiting = await benchmark(first.batch_id);
+  assert.equal(waiting.complete, false);
+  assert.equal(waiting.cases[0].state, 'paused');
+  assert.equal(waiting.cases[0].evaluation, undefined);
+  assert.equal(waiting.cases[0].error, undefined);
+  assert.equal(provider.calls(EVALUATION_PROTOCOL).length, 0);
+  const run = await PhaseTwoRuntime.open(root, failed.run_id);
+  const acceptance = (await run.approvals.list()).find(a => a.state === 'pending' && a.action === 'accept_output');
+  assert.ok(acceptance);
+  await run.resolveApproval(acceptance.approval_id, 'approved', 'human');
+  await run.completeRun('human', 'Fixture operator accepts the result.');
+
+  const refreshed = await benchmark(first.batch_id);
+  assert.equal(refreshed.complete, true);
+  assert.equal(refreshed.cases[0].state, 'completed');
+  assert.equal(refreshed.cases[0].error, undefined);
+  assert.equal(refreshed.cases[0].evaluation?.human_accepted, true);
+  assert.equal(refreshed.cases[0].evaluation?.status, 'unverified');
+  assert.equal(typeof refreshed.cases[0].execution_time_ms, 'number');
+  assert.equal(refreshed.cases[1].state, 'failed');
+  assert.equal(refreshed.cases[1].error, unresolved.error);
+  assert.deepEqual(refreshed.cases.map(c => c.run_id), first.cases.map(c => c.run_id));
+  const folder = join(root, 'evaluations', first.batch_id);
+  assert.match(await readFile(join(folder, 'report.md'), 'utf8'), /\| recovered \| .* \| completed \| unverified \|/);
+  const saved = JSON.parse(await readFile(join(folder, 'summary.json'), 'utf8'));
+  assert.deepEqual(saved.cases, refreshed.cases);
+
+  await benchmark(first.batch_id);
+  assert.equal(provider.calls(EVALUATION_PROTOCOL).length, 1);
 });
