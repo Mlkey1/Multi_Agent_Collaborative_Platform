@@ -6,6 +6,7 @@ import type { RoleDefinition } from '../domain/contracts.js';
 import type { LlmRequest, LlmResponse } from '../providers/provider.js';
 import { PhaseOneRuntime } from '../runtime/phase-one-runtime.js';
 import { PhaseTwoRuntime } from '../collaboration/phase-two-runtime.js';
+import { effectiveRequiredTasks } from '../collaboration/required-tasks.js';
 import { PinnedPiAdapter } from '../pi_adapter/pi-adapter.js';
 import { TeamWorkflow } from '../web/team-workflow.js';
 import { writeJsonSnapshot } from '../storage/atomic-json.js';
@@ -58,8 +59,8 @@ export async function runDataset(root:string,dataset:Dataset,roles:RoleDefinitio
     let c: PhaseTwoRuntime | undefined;
     try{
       c=await PhaseTwoRuntime.open(root,record.run_id);
-      // A case marked failed in the batch may have been retried in the team workspace.
-      if(c.status().state==='completed' && record.state==='completed' && record.evaluation)continue;
+      // Refresh metrics even for completed cases, but reuse an evaluation whose scope still matches.
+      const cachedEvaluation = c.status().state==='completed' && record.state==='completed' ? record.evaluation : undefined;
       delete record.evaluation;
       if(c.status().state==='running'){
         await workflow.initialize(record.run_id);
@@ -80,14 +81,24 @@ export async function runDataset(root:string,dataset:Dataset,roles:RoleDefinitio
         await workflow.drive(record.run_id);c=await PhaseTwoRuntime.open(root,record.run_id);
       }
       record.state=c.status().state;
-      const metrics=await c.harness.metrics(record.run_id);record.execution_time_ms=metrics.execution_time_ms;record.human_wait_time_ms=metrics.human_wait_time_ms;record.elapsed_time_ms=metrics.run_elapsed_time_ms;record.workflow_tasks_total=metrics.required_tasks_total;record.workflow_tasks_completed=metrics.required_tasks_completed;record.quality_tasks_total=(await c.tasks.list()).filter(t=>t.required&&t.kind!=='planning').length;
+      const metrics=await c.harness.metrics(record.run_id);record.execution_time_ms=metrics.execution_time_ms;record.human_wait_time_ms=metrics.human_wait_time_ms;record.elapsed_time_ms=metrics.run_elapsed_time_ms;record.workflow_tasks_total=metrics.required_tasks_total;record.workflow_tasks_completed=metrics.required_tasks_completed;
+      const qualityTasks=effectiveRequiredTasks(await c.tasks.list()).filter(t=>t.kind!=='planning');
+      record.quality_tasks_total=qualityTasks.length;
       const events=await c.eventLog.read(record.run_id);
       record.memory_retrieved=events.filter(e=>e.event_type==='memory_retrieved').reduce((n,e)=>n+Number(e.payload.result_count??0),0);
       record.memory_saved=events.filter(e=>e.event_type==='memory_update_reviewed' && e.payload.decision==='approved').length;
       record.failures=metrics.tool_failure_count;
       if(record.state==='failed')record.error=String(events.filter(e=>e.event_type==='run_failed').at(-1)?.payload.reason??'Run failed');
       else delete record.error;
-      if(c.status().state==='completed')record.evaluation=await evaluateRun(root,record.run_id,complete,model,item.acceptance_criteria,item.file_assertions);
+      if(c.status().state==='completed'){
+        const taskIds=new Set(qualityTasks.map(t=>t.task_id));
+        const cachedTasks=cachedEvaluation?.criteria.filter(result=>!result.id.startsWith('goal-'))??[];
+        const sameScope=cachedTasks.length===taskIds.size && cachedTasks.every(result=>taskIds.has(result.id));
+        // Legacy verified results that double-counted replacements must be judged again.
+        record.evaluation=cachedEvaluation && (cachedEvaluation.status==='unverified' || sameScope)
+          ? cachedEvaluation
+          : await evaluateRun(root,record.run_id,complete,model,item.acceptance_criteria,item.file_assertions);
+      }
       await c.generateReport();
     }catch(error){record.state='failed';record.error=error instanceof Error?error.message:String(error);}
     finally {if(c)await runtime.close(c.status());}
@@ -113,7 +124,7 @@ export function datasetMarkdown(report:DatasetReport):string {
     '| Case | Run | Memory | State | Quality | Workflow completed/required | Output ms | Elapsed ms | Human wait ms | Retrieved lessons | Saved lessons | Tool failures |','|---|---|---|---|---|---|---|---|---|---|---|---|',
     ...report.cases.map(c=>`| ${c.id.replace(/[|\r\n]/g,' ')} | ${c.run_id} | ${c.memory} | ${c.state} | ${c.evaluation?.status??'unverified'} | ${c.workflow_tasks_completed??0}/${c.workflow_tasks_total??0} | ${c.execution_time_ms??'pending'} | ${c.elapsed_time_ms??'pending'} | ${c.human_wait_time_ms??0} | ${c.memory_retrieved??0} | ${c.memory_saved??0} | ${c.failures??0} |`),'',
     '## Interpretation and failure modes','',
-    'Completion states and independent quality are separate. Unverified evaluations never count as passed. Output time ends at final generation; human acceptance time is recorded separately in each run. Human/tool approvals remain mandatory. Fake-provider results are infrastructure tests, not course performance results. Memory-enabled cases reuse reviewed experience from earlier accepted cases in this batch; disabled cases retrieve and learn nothing. Compare matched cases and repeated trials before attributing differences to memory.',
+    'Completion states and independent quality are separate. Explicit required replacements supersede cancelled predecessors; cancelled work without a replacement remains required. All attempts are retained in run logs. Unverified evaluations never count as passed. Output time ends at final generation; human acceptance time is recorded separately in each run. Human/tool approvals remain mandatory. Fake-provider results are infrastructure tests, not course performance results. Memory-enabled cases reuse reviewed experience from earlier accepted cases in this batch; disabled cases retrieve and learn nothing. Compare matched cases and repeated trials before attributing differences to memory.',
     ...report.cases.filter(c=>c.error||c.evaluation?.status!=='passed').map(c=>`- ${c.id}: ${c.error??c.evaluation?.limitations??'Awaiting execution, human input or independent evaluation.'}`),'',
     'Evidence: each run retains events.jsonl, metrics.json, evaluation.json, evaluation.md and report.md. Supply the official test set and retain real model/tool logs for the final submission.',''].join('\n');
 }

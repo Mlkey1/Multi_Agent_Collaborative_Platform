@@ -101,6 +101,40 @@ test('unrelated completion cannot waive cancelled work; explicit replacement ret
  await c.tasks.transition(replacement.task_id,'running','scheduler');await c.tasks.transition(replacement.task_id,'completed','scheduler');assert.ok(!blockingRequiredTasks(await c.tasks.list()).some(t=>t.task_id===original.task_id));assert.ok((await c.tasks.ready()).some(t=>t.task_id===dependent.task_id));
 });
 
+test('workflow completion counts an explicit replacement chain once and retains cancelled history',async t=>{
+ const {c}=await setup(t);
+ const original=await work(c);
+ const rate=async (done:number,total:number)=>{
+  const m=await c.harness.metrics(c.status().run_id);
+  assert.equal(m.required_tasks_completed,done);
+  assert.equal(m.required_tasks_total,total);
+  assert.equal(m.task_completion_rate,Number((100*done/total).toFixed(2)));
+  return m;
+ };
+ await c.tasks.transition(original.task_id,'cancelled','coordinator');
+ await rate(0,1);
+ const first=await work(c,{replaces_task_id:original.task_id});
+ await rate(0,1);
+ await c.tasks.transition(first.task_id,'cancelled','coordinator');
+ const second=await work(c,{replaces_task_id:first.task_id});
+ await rate(0,1);
+ await c.tasks.transition(second.task_id,'running','scheduler');
+ await c.tasks.transition(second.task_id,'completed','scheduler');
+ const completed=await rate(1,1);
+ assert.equal(completed.task_metrics.length,3);
+ assert.equal(completed.task_metrics.find(task=>task.task_id===original.task_id)?.state,'cancelled');
+ assert.equal(completed.task_metrics.find(task=>task.task_id===second.task_id)?.replaces_task_id,first.task_id);
+ assert.equal(blockingRequiredTasks(await c.tasks.list()).length,0);
+ // A coincidentally identical task is not a replacement.
+ const cancelled=await work(c);
+ await c.tasks.transition(cancelled.task_id,'cancelled','coordinator');
+ const optional=await work(c,{required:false});
+ await c.tasks.transition(optional.task_id,'running','scheduler');
+ await c.tasks.transition(optional.task_id,'completed','scheduler');
+ await rate(1,2);
+ assert.deepEqual(blockingRequiredTasks(await c.tasks.list()).map(task=>task.task_id),[cancelled.task_id]);
+});
+
 test('review changes create one real blocked correction; replay is idempotent and changed replay is rejected',async t=>{
  const {root,c}=await setup(t);const original=await work(c,{verification:{required_files:['work/program.py'],required_tools:['code_write']}});await c.tasks.transition(original.task_id,'running','scheduler');await c.tasks.transition(original.task_id,'completed','scheduler');
  const review=await c.createTask({kind:'review',title:'Review',description:'Review evidence',owner_id:'reviewer'},'scheduler');await c.tasks.transition(review.task_id,'running','scheduler');

@@ -155,6 +155,8 @@ export class RunHarness {
       "",
       "## Task metrics",
       "",
+      "Completion counts effective required tasks: explicit replacements supersede cancelled predecessors. The table below retains every attempt.",
+      "",
       "| Task | Required | State | Execution (ms) | Failures |",
       "|---|---:|---|---:|---:|",
       ...metrics.task_metrics.map((task) => `| ${task.title.replace(/\|/g, "\\|")} | ${task.required ? "yes" : "no"} | ${task.state} | ${task.execution_time_ms ?? "pending"} | ${task.failure_count} |`),

@@ -4,7 +4,7 @@ import { PhaseTwoRuntime } from '../collaboration/phase-two-runtime.js';
 import type { LlmRequest, LlmResponse } from '../providers/provider.js';
 import { writeJsonSnapshot } from '../storage/atomic-json.js';
 import { generatedFile } from '../web/generated-files.js';
-import { blockingRequiredTasks } from '../collaboration/required-tasks.js';
+import { blockingRequiredTasks, effectiveRequiredTasks } from '../collaboration/required-tasks.js';
 
 export interface FileAssertion { agent: string; path: string; includes?: string[]; excludes?: string[]; }
 export interface CriterionResult { id: string; passed: boolean; reason: string; evidence_ids: string[]; }
@@ -40,7 +40,7 @@ export async function evaluateRun(root: string, runId: string, complete: (r: Llm
   try{traces=JSON.parse(await readFile(join(root,'runs',runId,'tool-trace.json'),'utf8'));}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
   const executionEvidence=traces.filter(t=>['code_test','code_execute','git_commit','git_push'].includes(t.name)).slice(-32).map(t=>{evidenceIds.add(t.id);return {id:t.id,task_id:t.task_id,tool:t.name,status:t.status,output:JSON.stringify(t.output??null).slice(0,2000)};});
   const criteria = [
-    ...tasks.filter(t=>t.required && t.kind!=='planning').map(t=>({id:t.task_id,requirement:t.acceptance_criteria || t.description})),
+    ...effectiveRequiredTasks(tasks).filter(t=>t.kind!=='planning').map(t=>({id:t.task_id,requirement:t.acceptance_criteria || t.description})),
     ...(requirements?.length?requirements:[c.status().objective]).map((requirement,i)=>({id:`goal-${i+1}`,requirement})),
   ];
   const result: EvaluationResult = { run_id:runId,evaluated_at:new Date().toISOString(),model,status:'unverified',criteria:[],task_quality_completion_rate:0,file_assertions:[],human_accepted:events.some(e=>e.event_type==='run_output_accepted'&&e.actor_id==='human'),limitations:'Independent model judgement is evidence-based but fallible. A successful command or self-reported completion is not proof of correctness. Truncated or absent evidence must not be assumed to pass.' };

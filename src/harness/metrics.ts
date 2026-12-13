@@ -1,7 +1,9 @@
 import type { EventEnvelope } from "../domain/contracts.js";
+import { effectiveRequiredTasks } from "../collaboration/required-tasks.js";
 
 export interface TaskMetric {
   task_id: string;
+  replaces_task_id?: string;
   title: string;
   required: boolean;
   state: string;
@@ -40,6 +42,7 @@ export interface RunMetrics {
 
 interface TaskAccumulator {
   task_id: string;
+  replaces_task_id?: string;
   title: string;
   required: boolean;
   state: string;
@@ -98,6 +101,7 @@ export function computeRunMetrics(events: EventEnvelope[]): RunMetrics {
       if (task && typeof task.task_id === "string") {
         tasks.set(task.task_id, {
           task_id: task.task_id,
+          ...(typeof task.replaces_task_id === "string" ? { replaces_task_id: task.replaces_task_id } : {}),
           title: typeof task.title === "string" ? task.title : task.task_id,
           required: task.required !== false,
           state: typeof task.state === "string" ? task.state : "queued",
@@ -154,7 +158,7 @@ export function computeRunMetrics(events: EventEnvelope[]): RunMetrics {
     ...task,
     execution_time_ms: has_executed && active_since === null ? active_elapsed_ms : null,
   }));
-  const required = taskMetrics.filter((task) => task.required);
+  const required = effectiveRequiredTasks(taskMetrics);
   const completed = required.filter((task) => task.state === "completed").length;
   if (humanWaitStart !== null && acceptedAt !== null) humanWaitTimeMs += duration(humanWaitStart, acceptedAt) ?? 0;
   const runStartedAt = startedAt ?? first.occurred_at;

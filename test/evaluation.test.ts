@@ -37,6 +37,24 @@ test('quality evaluator validates criterion coverage, evidence IDs and literal f
   assert.ok((await readFile(join(root,'runs',run.run_id,'evaluation.md'),'utf8')).includes('unverified'));
 });
 
+test('independent quality assesses the effective replacement without duplicating cancelled requirements',async t=>{
+  const {root,run,c,task}=await completedFixture(t);
+  const original=await c.createTask({kind:'execution',title:'Required report',description:'Produce a second report',owner_id:'builder',acceptance_criteria:'Contains verified details'},'human');
+  await c.tasks.transition(original.task_id,'cancelled','coordinator');
+  const replacement=await c.createTask({kind:'execution',title:'Replacement report',description:'Complete the second report',owner_id:'builder',replaces_task_id:original.task_id},'coordinator');
+  await c.tasks.transition(replacement.task_id,'running','scheduler');
+  await c.sendMessage({message_type:'group_message',sender_id:'builder',group_id:run.team_id,task_id:replacement.task_id,content:'Verified details.'});
+  await c.tasks.transition(replacement.task_id,'completed','scheduler');
+  const result=await evaluateRun(root,run.run_id,request=>{
+    const criteria=JSON.parse(request.messages[1].content).criteria;
+    assert.deepEqual(criteria.map((criterion:{id:string})=>criterion.id),[task.task_id,replacement.task_id,'goal-1']);
+    assert.equal(criteria[1].requirement,'Contains verified details');
+    return judge(request);
+  },'mock');
+  assert.equal(result.status,'passed');
+  assert.equal(result.task_quality_completion_rate,100);
+});
+
 test('generated downloads include root-level files, preserve source text and reject private inputs, symlinks and traversal',async t=>{
   const {root,run}=await completedFixture(t);const ws=new WorkspaceManager(root,run.run_id);
   await ws.write('builder','investment_proposal.md','# Proposal');await ws.write('builder','work/index.html','<h1>Hello</h1>');await ws.write('builder','input/private.md','Input');
@@ -74,6 +92,52 @@ test('resumable dataset execution preserves human acceptance gates and memory-di
   assert.equal(result.complete,true);assert.equal(result.cases[0].evaluation?.status,'unverified'); // fake cannot establish course success
   assert.ok((await readFile(join(root,'evaluations',first.batch_id,'report.md'),'utf8')).includes('Goal completion rate: 0.00%'));
   await assert.rejects(runDataset(root,{...dataset,name:'Changed data'},DEFAULT_ROLES,r=>provider.complete(r),'fake-model','fake',first.batch_id),/changed dataset/);
+});
+
+test('resuming a legacy batch rejudges duplicate replacement criteria once',async t=>{
+  const root=await rootFor(t), provider=new LearningProvider();
+  let evaluations=0;
+  const complete=(request:LlmRequest)=>{
+    if(request.messages[0].content.includes(EVALUATION_PROTOCOL)){evaluations++;return judge(request);}
+    return provider.complete(request);
+  };
+  const dataset={name:'Replacement scope fixture',cases:[{id:'scope',objective:'Produce a short report',acceptance_criteria:['A standalone report exists'],memory:'disabled' as const,plan_feedback:'Proceed with the proposed text tasks.'}]};
+  const benchmark=(id?:string)=>runDataset(root,dataset,DEFAULT_ROLES,complete,'mock-evaluator','deepseek',id);
+  const first=await benchmark();
+  const c=await PhaseTwoRuntime.open(root,first.cases[0].run_id);
+  const original=await c.createTask({kind:'execution',title:'Required details',description:'Write verified details',owner_id:'builder'},'coordinator');
+  await c.tasks.transition(original.task_id,'cancelled','coordinator');
+  const replacement=await c.createTask({kind:'execution',title:'Replacement details',description:'Write verified details',owner_id:'builder',replaces_task_id:original.task_id},'coordinator');
+  await c.tasks.transition(replacement.task_id,'running','scheduler');
+  await c.sendMessage({message_type:'group_message',sender_id:'builder',group_id:c.status().team_id,task_id:replacement.task_id,content:'Verified details.'});
+  await c.tasks.transition(replacement.task_id,'completed','scheduler');
+  const approval=(await c.approvals.list()).find(a=>a.state==='pending' && a.action==='accept_output');
+  assert.ok(approval);
+  await c.resolveApproval(approval.approval_id,'approved','human');
+  await c.completeRun('human','Fixture acceptance');
+  const current=await benchmark(first.batch_id);
+  const record=current.cases[0];
+  assert.equal(record.evaluation?.status,'passed');
+  assert.equal(evaluations,1);
+  assert.equal(record.workflow_tasks_total,record.workflow_tasks_completed);
+  assert.equal(record.quality_tasks_total,record.evaluation?.criteria.filter(r=>!r.id.startsWith('goal-')).length);
+  const replacementResult=record.evaluation!.criteria.find(r=>r.id===replacement.task_id);
+  assert.ok(replacementResult);
+  // Simulate a legacy report that assessed both the cancelled record and its replacement.
+  const legacy=structuredClone(current);
+  legacy.cases[0].evaluation!.criteria.push({...replacementResult,id:original.task_id,passed:false});
+  legacy.cases[0].evaluation!.status='failed';
+  legacy.cases[0].workflow_tasks_total!++;
+  legacy.cases[0].quality_tasks_total!++;
+  await writeFile(join(root,'evaluations',first.batch_id,'summary.json'),JSON.stringify(legacy),'utf8');
+  const fixed=await benchmark(first.batch_id);
+  assert.equal(fixed.cases[0].evaluation?.status,'passed');
+  assert.equal(fixed.cases[0].workflow_tasks_total,record.workflow_tasks_total);
+  assert.equal(fixed.cases[0].quality_tasks_total,record.quality_tasks_total);
+  assert.ok(!fixed.cases[0].evaluation?.criteria.some(r=>r.id===original.task_id));
+  assert.equal(evaluations,2);
+  await benchmark(first.batch_id);
+  assert.equal(evaluations,2); // Matching cached scope must not consume another model call.
 });
 
 test('dataset rejects duplicate IDs and invalid assertion content',()=>{
@@ -138,6 +202,12 @@ test('resumed batches refresh recovered cases in place and retain unresolved fai
   const saved = JSON.parse(await readFile(join(folder, 'summary.json'), 'utf8'));
   assert.deepEqual(saved.cases, refreshed.cases);
 
-  await benchmark(first.batch_id);
+  // Legacy completed summaries may still contain obsolete task counts.
+  saved.cases[0].workflow_tasks_total += 2;
+  saved.cases[0].quality_tasks_total += 2;
+  await writeFile(join(folder, 'summary.json'), JSON.stringify(saved), 'utf8');
+  const resumed = await benchmark(first.batch_id);
+  assert.equal(resumed.cases[0].workflow_tasks_total, refreshed.cases[0].workflow_tasks_total);
+  assert.equal(resumed.cases[0].quality_tasks_total, refreshed.cases[0].quality_tasks_total);
   assert.equal(provider.calls(EVALUATION_PROTOCOL).length, 1);
 });
