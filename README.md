@@ -1,5 +1,7 @@
 # Evolutionary Multi-Agent Collaboration System
 
+[Mid-Test 项目报告](docs/MAIE5221_Report/REPORT.md) · [提交历史与截图](docs/MAIE5221_Report/01_REPOSITORY.md) · [系统架构](docs/MAIE5221_Report/02_ARCHITECTURE.md) · [性能分析](docs/MAIE5221_Report/03_PERFORMANCE.md)
+
 一个在本机运行的多智能体协作平台，支持直接与模型聊天，也支持四个 Agent 在人类参与下完成任务。项目以网页作为主要入口，连接兼容 Chat Completions 的模型 API，通过真实工具调用完成资料检索、文件处理和隔离代码执行，并为每个团队中的每个 Agent 保存独立、可追溯的经验记忆。
 
 界面支持中文 / English 切换，模型回答支持 Markdown 渲染、源码预览和 `.md` 下载。
@@ -387,4 +389,4 @@ Web 已接入 CHEN Ziyang 的 feature/memory-loop（244e980）记忆检索、模
 
 网页“测试集评估”可导入 [示例配置](examples/evaluation-dataset.json)，处理真实审批后继续批次。CLI 使用 `npm run cli -- benchmark DATASET.json [BATCH_UUID]`；单次独立评估使用 `npm run cli -- evaluate RUN_UUID`。批次保存数据集哈希和配置快照，并提供记忆启用/禁用的对照统计。fake 结果不会被评估为真实质量通过。
 
-当前设计见 [系统架构](docs/FINAL_ARCHITECTURE.md)，运行方法见 [评估指南](docs/EVALUATION_GUIDE.md)，正式交付仍需补齐的真实证据见 [提交材料](docs/SUBMISSION_EVIDENCE.md)。历史文档中的固定四阶段和 HTML 文档发布例外已由当前设计取代。
+当前设计见 [系统架构](docs/FINAL_ARCHITECTURE.md)，运行方法见 [评估指南](docs/EVALUATION_GUIDE.md)，项目证据索引见 [提交材料](docs/SUBMISSION_EVIDENCE.md)。历史文档中的固定四阶段和 HTML 文档发布例外已由当前设计取代。

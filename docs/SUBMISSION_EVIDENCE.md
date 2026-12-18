@@ -1,29 +1,13 @@
 # Final submission evidence
 
-Status: implementation and test infrastructure are available. Official performance results and team-history evidence have not been supplied in this workspace.
+The [Mid-Test report](MAIE5221_Report/REPORT.md) covers the two recorded workflows. The integrated application is on [main](https://github.com/Mlkey1/Multi_Agent_Collaborative_Platform/tree/main).
 
-## Repository and contributions
+- [Repository and commit verification](MAIE5221_Report/01_REPOSITORY.md) includes two pre-integration Git history screenshots and representative code changes.
+- [System architecture](MAIE5221_Report/02_ARCHITECTURE.md) describes routing, human decisions, memory and isolation at the December code snapshot.
+- [Performance report](MAIE5221_Report/03_PERFORMANCE.md) separates required-stage completion, human acceptance and independent evaluation.
+- [Run evidence](MAIE5221_Report/EVIDENCE.txt) lists identifiers, elapsed times and artifact digests. The [Web exports](../evaluation/) include six summaries and two matching detailed financial records.
 
-- GitHub repository URL: not yet supplied.
-- Team members and their roles: fill from the actual team roster.
-- Significant commits by each member throughout the semester: verify against the actual repository.
-- Commit-history screenshots: attach genuine captures; no screenshots have been generated or substituted here.
-- Suggested read-only evidence commands in the actual checkout: `git log --all --date=short --format='%h %ad %an %s'` and `git shortlog -sne --all`.
-
-## Architecture
-
-Use [FINAL_ARCHITECTURE.md](FINAL_ARCHITECTURE.md) as the current consolidated design. The phase documents retain historical context. Explain actual routing, role negotiation, graph scheduling, human gates, workspace boundaries, explicit artifact exchange, memory distillation/review and evaluation limits.
-
-## Formal performance report structure
-
-1. Official test-set version/hash and source; real provider/model; hardware, Docker image and tool settings; time of execution.
-2. Number of cases/subtasks; operational completion versus independently verified quality; human acceptance; failed/unverified cases.
-3. Total/average/median output-generation time, acceptance time and human wait. Reference raw batch reports.
-4. Per-case results and failure modes with actual event/tool evidence.
-5. Memory evolution: concrete reviewed lessons, when retrieved later, matched baseline comparison, repeat counts and limitations.
-6. Reproduction commands and locations of raw artifacts, approvals and logs.
-
-No numerical course performance is claimed by this template. Populate it from the official dataset runs, not fake-provider or unit-test results.
+The screenshots identify Git authors. Course membership and the mapping between different author names require separate confirmation.
 
 ## Presentation outline
 
@@ -32,7 +16,7 @@ No numerical course performance is claimed by this template. Populate it from th
 3. Live example: model creates tasks, asks a human, delegates to a specialist, shares an artifact and requests a correction.
 4. Real private Docker execution and evidence of isolation.
 5. Reviewed memory from a previous accepted/failed task reused on a later task.
-6. Official evaluation results, baseline comparison, failure modes and limitations.
+6. Mid-Test results, failure modes and limits of the comparison.
 7. Team contributions, repository history and reproducibility.
 
 ## Local implementation validation

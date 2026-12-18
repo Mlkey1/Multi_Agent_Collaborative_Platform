@@ -1,0 +1,117 @@
+MAIE5221 / ARIN5202   |   Mid-Test evidence ledger
+All timestamps are UTC. Durations are in milliseconds.
+Selected fields from existing files. Payloads and private conversations omitted.
+
+A   HKGAI-V3, 17 November 2026
+Sources: .local/teams/<team_id>/scenario_report.json and artifacts/index.json,
+         .local/runs/<run_id>/events.jsonl and metrics.json.
+Output = final owner message. Publication = artifact_published.
+The SHA-256 digest was compared with the saved artifact and publication event.
+
+Team mid-test-scenario_1_software_engineering-267e5364-433b-468a-bc6e-5f36d2b48249
+Verification passed True   handoff consumed True
+ task-1   b0337d5b-17b5-499a-9a3e-48bd626d452c   Build a Meeting Room Booking System
+   assigned 2026-11-17T06:54:23.986Z   output 2026-11-17T06:57:38.451Z   published 2026-11-17T06:57:38.467Z
+   to output 194465   to publication 194481   to completion 194493   required 1/1   retries 1
+   messages delegation, group_message, direct_message   tools file_write, artifact_publish
+   model HKGAI-V3, HKGAI-V3   memory events 0
+   provider failed 120160 ms hkgai returned invalid JSON
+   provider ok 74275 ms stop
+   published artifact aa94ca2f-0a89-414d-820c-021015543c13
+   668ea9cfc7a1e63a4aa84f9277304362111953a7ceab481c4e637665ff752a54  task-1.md
+ task-2   bf1d1d44-b8bd-4ca0-ba20-097ca1bb577b   Add a Room Usage Dashboard
+   assigned 2026-11-17T06:58:19.368Z   output 2026-11-17T06:59:30.779Z   published 2026-11-17T06:59:30.796Z
+   to output 71411   to publication 71428   to completion 71437   required 1/1   retries 0
+   messages delegation, group_message, direct_message   tools file_write, artifact_publish
+   model HKGAI-V3   memory events 0
+   provider ok 71394 ms stop
+   consumed 1e1fb7dd-fe73-4806-8f7d-c1d5364136e7   source artifact aa94ca2f-0a89-414d-820c-021015543c13
+   published artifact df14a888-4d3e-457e-96d0-5c93663e1670
+   436c512097171652a7740bcb94f556591b9216c104233fee0986bd25529a9f64  task-2.md
+
+Team mid-test-scenario_2_newsroom-03bafd8f-0825-4883-b863-9d324a5202c2
+Verification passed True   handoff consumed True
+ task-1   f5d5caf9-3926-46d8-940d-517a2051de9a   Produce a News Report
+   assigned 2026-11-17T07:01:07.215Z   output 2026-11-17T07:01:41.422Z   published 2026-11-17T07:01:41.438Z
+   to output 34207   to publication 34223   to completion 34234   required 1/1   retries 0
+   messages delegation, group_message, direct_message   tools file_write, artifact_publish
+   model HKGAI-V3   memory events 0
+   provider ok 34189 ms stop
+   published artifact 13ba7b07-a41a-44c2-b290-f0b5b04a3012
+   72bf637f0c6a025db761dcf364657e548224213ec0bd827f93fa89bcffa1ef1f  task-1.md
+ task-2   ccae2684-a533-4530-86ab-799807944377   Fact-Check AI-Writing Detectors
+   assigned 2026-11-17T07:01:41.570Z   output 2026-11-17T07:02:11.090Z   published 2026-11-17T07:02:11.102Z
+   to output 29520   to publication 29532   to completion 29540   required 1/1   retries 0
+   messages delegation, group_message, direct_message   tools file_write, artifact_publish
+   model HKGAI-V3   memory events 0
+   provider ok 29504 ms stop
+   consumed 3c976310-3549-45f5-8627-4a7708e5c512   source artifact 13ba7b07-a41a-44c2-b290-f0b5b04a3012
+   published artifact c71b972f-5999-46ea-beb9-1e7edf4aeff1
+   7c77123153c533f1367d4f8ce6bf8ac4a2f98cb482053934c11e9a89bb861d30  task-2.md
+
+Team mid-test-scenario_3_securities_fund-500068f3-dec3-414b-96fe-b661f7603fc1
+Verification passed True   handoff consumed True
+ task-1   29af3b9b-5d7e-4dbe-a9c9-ce814dc33e2c   Develop a Simulated Investment Proposal
+   assigned 2026-11-17T07:02:48.151Z   output 2026-11-17T07:03:32.871Z   published 2026-11-17T07:03:32.886Z
+   to output 44720   to publication 44735   to completion 44746   required 1/1   retries 0
+   messages delegation, group_message, direct_message   tools file_write, artifact_publish
+   model HKGAI-V3   memory events 0
+   provider ok 44703 ms stop
+   published artifact a1f28fde-2f7b-47f3-942d-a92af3152991
+   5d9bcce7711c9614d841382fd17ccf53507761844e791dae9f21e9be9a894197  task-1.md
+ task-2   2edf5f79-50e6-439d-a33a-5b2cadf6546e   The Future of the Semiconductor Industry: An HTML Slide Presentation
+   assigned 2026-11-17T07:03:33.019Z   output 2026-11-17T07:04:46.146Z   published 2026-11-17T07:04:46.159Z
+   to output 73127   to publication 73140   to completion 73148   required 1/1   retries 0
+   messages delegation, group_message, direct_message   tools file_write, artifact_publish
+   model HKGAI-V3   memory events 0
+   provider ok 73111 ms stop
+   consumed b737cccf-f30d-4ad7-8653-cd7824d5c590   source artifact a1f28fde-2f7b-47f3-942d-a92af3152991
+   published artifact 62bff1d0-8cea-48f9-a953-21820b67b1d8
+   163a723687a4fc007fc303ffb0aa853de51ef42a196f89e23c37caaa0594580f  semiconductor-analysis.html
+
+B   Web, snapshot of 23 November 2026
+Web commit d6f89fcecc4e282246b95a0665c8ba0f3ba66d07
+Sources: evaluation/latest-six-run-summaries-20261123/<case>/metrics.json and task-status.json.
+Two matching IDs also have metrics, reports and event timelines in evaluation/completed-runs-20261122.
+
+booking-system  f252ae5e-6849-4b74-8017-ea4ae687b55b  completed
+  required 7/7  quality unverified  human accepted True
+  wall 4469841  recorded wait 708519  tool calls 127  failures 12  retries 3  delegations 8
+
+usage-dashboard  f7e29359-51f2-4fe3-8bc8-b08112bd0968  completed
+  required 9/9  quality unverified  human accepted True
+  wall 4120282  recorded wait 405604  tool calls 263  failures 39  retries 5  delegations 6
+
+campus-news  03c8afff-59ad-4427-ab8c-f8b1a8c28b91  completed
+  required 7/7  quality unverified  human accepted True
+  wall 2318010  recorded wait 378943  tool calls 118  failures 4  retries 1  delegations 5
+
+detector-fact-check  70aaf775-0b39-4aa8-84f6-464ebbf42a43  paused
+  required 6/6  quality unverified  human accepted False
+  wall pending  recorded wait 497615  tool calls 93  failures 7  retries 1  delegations 4
+
+investment-proposal  072b4233-f45e-40c9-a711-3082f359936c  completed
+  required 6/6  quality unverified  human accepted True
+  wall 2534242  recorded wait 111738  tool calls 75  failures 7  retries 7  delegations 4
+  assigned 2026-11-22T12:55:58.397Z  output 2026-11-22T13:37:55.185Z  accepted 2026-11-22T13:38:12.639Z
+  generation 2516788  acceptance 2534242  team MidTest_20261122_S3
+- Memory retrieved / approved / rejected: 6 / 1 / 0
+  memory_retrieved  15
+  memory_update_proposed  6
+  memory_learning_failed  12
+  memory_model_reviewed  1
+  memory_update_reviewed  1
+  memory review did not finish normally  5
+  memory distillation did not finish normally  7
+
+semiconductor-analysis  c5f3c390-b0ef-4a02-9051-56150a65f7d1  completed
+  required 4/4  quality unverified  human accepted True
+  wall 2022801  recorded wait 331537  tool calls 44  failures 6  retries 3  delegations 2
+  assigned 2026-11-22T13:39:28.698Z  output 2026-11-22T14:12:01.811Z  accepted 2026-11-22T14:13:11.499Z
+  generation 1953113  acceptance 2022801  team MidTest_20261122_S3
+- Memory retrieved / approved / rejected: 4 / 0 / 0
+  memory_retrieved  9
+  memory_learning_failed  7
+  memory_update_proposed  2
+  memory distillation did not finish normally  5
+  memory review did not finish normally  2

@@ -68,6 +68,6 @@ Use matched baseline and learning cases, the same roles, model and tool settings
 
 Include average/median output time, overall goal pass rate, subtask quality pass rates, all fatal failures and unverified cases, human wait, repeated errors, and example memory evolution. Avoid attributing differences from a single pair to memory; a stochastic model and service latency can explain them.
 
-## Submission evidence still requiring real data
+## Mid-Test evidence
 
-Supply the actual GitHub URL, genuine sustained commits by every teammate and unedited commit-history screenshots. The current workspace has no usable `.git` metadata, so repository history cannot be reconstructed here. Do not manufacture contributions or screenshots. Also supply the official dataset hash, genuine DeepSeek/HKGAI logs, approved real GitHub push evidence and the week-13 presentation. The implementation and example dataset do not replace those deliverables.
+See the [performance report](MAIE5221_Report/03_PERFORMANCE.md) for metric definitions and the [evidence index](SUBMISSION_EVIDENCE.md) for the recorded runs and repository history. The example dataset is only a configuration reference.
